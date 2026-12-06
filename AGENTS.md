@@ -36,8 +36,10 @@ tools/docs-fresh --since origin/main
 
 `tools/docs-fresh` fails when a change touches a path a doc covers
 ([docs/covers.toml](docs/covers.toml)) without touching that doc, or adds a
-file no doc covers. If the doc truly needs no change, say so in a commit
-message trailer: `Docs-Unaffected: docs/tokens.md`.
+file no doc covers. If the doc truly needs no change, say why in a commit
+message or the pull request body: `Docs-Unchanged: docs/tokens.md: <reason>`.
+`tools/docs-fresh --since <ref> --json` prints the schema-1 object shared with
+the other Polli repos (`schema`, `ok`, `base`, `commands`, `problems`, `docs`).
 
 CI's Swift job runs on Polli's Mac runner (`vars.POLLI_MAC_RUNNER`). A manual
 dispatch with `hosted` runs it on GitHub's `macos-26` with the oldest Xcode at
