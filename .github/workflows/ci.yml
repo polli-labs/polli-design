@@ -1,0 +1,72 @@
+# Checks every pull request. Nothing here tags, releases or publishes.
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      hosted:
+        description: Run on GitHub-hosted runners (billed; the Swift job then gets the Xcode floor)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs:
+    name: Docs (Linux)
+    # The org variable routes private repos to Polli's own runners.
+    runs-on: ${{ !inputs.hosted && vars.POLLI_LINUX_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: python3 -m unittest discover -s tools -p 'test_*.py'
+      - name: Docs changed with the code they cover
+        run: tools/docs-fresh --since "origin/${{ github.base_ref || 'main' }}"
+
+  swift:
+    # PolliDesign needs macOS 26 and iOS 26. Build with the oldest Xcode at or
+    # above the floor when the runner has versioned Xcodes, so CI holds the
+    # oldest Swift the package supports. The tests open no window, so they run
+    # on the headless Mac runner.
+    name: Swift (macOS, iOS build)
+    runs-on: ${{ inputs.hosted && 'macos-26' || vars.POLLI_MAC_RUNNER }}
+    timeout-minutes: 30
+    env:
+      XCODE_FLOOR: "26.4"
+    steps:
+      - uses: actions/checkout@v5
+      - name: Oldest Xcode at or above the floor
+        run: |
+          if ! ls -d /Applications/Xcode_*.app 2>/dev/null; then
+            echo "no versioned Xcode on this runner; using ${DEVELOPER_DIR:-the default}"
+            exit 0
+          fi
+          xcode=$(for app in /Applications/Xcode_*.app; do
+              v=${app#/Applications/Xcode_}; v=${v%.app}
+              printf '%s %s\n' "$v" "$app"
+            done | sort -V | awk -v floor="$XCODE_FLOOR" '
+              function ge(a, b,  x, y, i, n) {
+                n = split(a, x, "."); split(b, y, ".")
+                for (i = 1; i <= 3; i++) { if (x[i] + 0 != y[i] + 0) return x[i] + 0 > y[i] + 0 }
+                return 1
+              }
+              ge($1, floor) { print $2; exit }')
+          test -n "$xcode"
+          echo "using $xcode"
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+      - run: swift --version
+      - run: swift format lint --strict --recursive Package.swift Sources Tests
+      - run: swift test
+      - name: iOS build
+        run: >-
+          xcodebuild build -quiet -scheme PolliDesign-Package
+          -destination 'generic/platform=iOS' -derivedDataPath .build/ios
+          CODE_SIGNING_ALLOWED=NO

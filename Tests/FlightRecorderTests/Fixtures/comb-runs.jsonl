@@ -1,0 +1,2 @@
+{"ts":1764900000,"pid":4242,"ppid":4100,"version":"0.31.0","commit":"59c74d5a1b2c","subcmd":"timer.run","caller":"timer","wall_ms":1834,"user_ms":12,"sys_ms":9,"lock_wait_ms":3,"max_rss_kb":20480,"bytes_written":65536,"bytes_read":0,"exit_code":0}
+{"ts":1764900060,"pid":4250,"ppid":1,"version":"0.31.0","commit":"unknown","subcmd":"sync","caller":"cli","wall_ms":1,"user_ms":0,"sys_ms":0,"lock_wait_ms":0,"max_rss_kb":9000,"bytes_written":0,"bytes_read":4096,"exit_code":2}

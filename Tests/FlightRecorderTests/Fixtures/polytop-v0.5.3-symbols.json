@@ -1,0 +1,44 @@
+[
+  {
+    "binary": "Polytop",
+    "target": "aarch64-apple-darwin",
+    "uuid_or_build_id": "E1997F7C-220E-3ACF-A555-4F889F37C08A",
+    "asset": "Polytop-aarch64-apple-darwin.dSYM.zip"
+  },
+  {
+    "binary": "polytop",
+    "target": "aarch64-apple-darwin",
+    "uuid_or_build_id": "C0DCEDE9-8446-3900-86FD-9AE50AA964E4",
+    "asset": "polytop-aarch64-apple-darwin.cli.dSYM.zip"
+  },
+  {
+    "binary": "polytop",
+    "target": "aarch64-unknown-linux-gnu",
+    "uuid_or_build_id": "3063eccd1aebe12348da355ed73d595d9b489414",
+    "asset": "polytop-aarch64-unknown-linux-gnu.debug.zst"
+  },
+  {
+    "binary": "polytop",
+    "target": "x86_64-unknown-linux-gnu",
+    "uuid_or_build_id": "251089c724455d7a12aa6c9677bf59292c2132fb",
+    "asset": "polytop-x86_64-unknown-linux-gnu.debug.zst"
+  },
+  {
+    "binary": "polytopd",
+    "target": "aarch64-apple-darwin",
+    "uuid_or_build_id": "74C8DBBE-6F22-31FC-9154-F620D54B94E9",
+    "asset": "polytopd-aarch64-apple-darwin.dSYM.zip"
+  },
+  {
+    "binary": "polytopd",
+    "target": "aarch64-unknown-linux-gnu",
+    "uuid_or_build_id": "71e865b106364da6c76c3526a06f562bda864c53",
+    "asset": "polytopd-aarch64-unknown-linux-gnu.debug.zst"
+  },
+  {
+    "binary": "polytopd",
+    "target": "x86_64-unknown-linux-gnu",
+    "uuid_or_build_id": "2e617b8fc9b0f89530d0f24da1a5c4ffe04fc0c4",
+    "asset": "polytopd-x86_64-unknown-linux-gnu.debug.zst"
+  }
+]
