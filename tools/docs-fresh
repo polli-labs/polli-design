@@ -1,18 +1,36 @@
 #!/usr/bin/env python3
 """Check that each doc changed with the code it covers (docs/covers.toml).
 
+    tools/docs-fresh                  this branch against origin/main
+    tools/docs-fresh --since v0.2.0   everything since a ref
+    tools/docs-fresh --json           the same result as one JSON object
+
 A doc is stale when a path it covers changed and the doc did not, unless a
-commit in the same window says `Docs-Unaffected: <doc>`. The window is
-everything after `--since <ref>` (its merge base with HEAD), or by default
-everything after the doc's own last commit; uncommitted and untracked files
-count too. Also reported: a pattern that matches no file, a doc that doesn't
-exist, and a file under `require` that no doc covers.
+line `Docs-Unchanged: <doc>: <reason>` in a commit message or the pull request
+body ($DOCS_FRESH_PR_BODY) says why it is still true. The window is everything
+after the merge base of HEAD with `--since <ref>` ($DOCS_FRESH_BASE, then
+origin/main, by default); uncommitted and untracked files count too. Also
+reported, as problems with the map: a pattern that matches no file, a doc that
+doesn't exist, a file under `require` that no doc covers, and a
+`Docs-Unchanged` line naming a doc the map doesn't list.
+
+`--json` prints the schema-1 object every Polli repo's docs-fresh prints
+(polli-labs/comb `tools/docs-fresh` is the reference):
+
+    {"schema": 1, "ok": bool, "base": "<merge-base sha>", "commands": str,
+     "problems": [str],
+     "docs": [{"doc", "covered_changed", "doc_changed", "reason", "stale",
+               "commands_unresolved": []}]}
+
+This repository ships no command-line binary, so `commands` always starts
+with "skipped" and `commands_unresolved` is always empty.
 
 Exit status: 0 fresh, 1 findings, 2 a usage or configuration error.
 """
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -22,7 +40,8 @@ if sys.version_info < (3, 11):
     sys.exit("docs-fresh needs Python 3.11 or later (tomllib)")
 import tomllib
 
-TRAILER = re.compile(r"^Docs-Unaffected:\s*(.+)$", re.MULTILINE)
+MAP = "docs/covers.toml"
+UNCHANGED = re.compile(r"^\s*Docs-Unchanged:\s*(\S+?):\s*(\S.*?)\s*$", re.MULTILINE)
 
 
 def git(root, *args):
@@ -62,103 +81,88 @@ def matches(globs, path):
     return any(pattern(g).match(path) for g in globs)
 
 
-def worktree_changes(root):
-    return set(lines(git(root, "diff", "--name-only", "HEAD"))) | set(
-        lines(git(root, "ls-files", "--others", "--exclude-standard"))
-    )
+def stated_reasons(text):
+    """Each `Docs-Unchanged: <doc>: <reason>` line in commit messages or a PR body."""
+    return dict(UNCHANGED.findall(text))
 
 
-def window(root, base):
-    """Files changed after `base` (committed or not) and the commit messages."""
-    if base is None:
-        return worktree_changes(root), ""
-    changed = set(lines(git(root, "diff", "--name-only", base, "HEAD")))
-    messages = git(root, "log", "--format=%B", f"{base}..HEAD")
-    return changed | worktree_changes(root), messages
-
-
-def acknowledged(messages, doc):
-    for match in TRAILER.finditer(messages):
-        if doc in (d.strip() for d in match.group(1).split(",")):
-            return True
-    return False
-
-
-def check(root, since=None):
-    config = tomllib.loads((root / "docs/covers.toml").read_text())
+def check(root, since="origin/main", pr_body=""):
+    config = tomllib.loads((root / MAP).read_text())
     docs = config.get("doc", [])
-    tracked = set(lines(git(root, "ls-files"))) | set(
-        lines(git(root, "ls-files", "--others", "--exclude-standard"))
-    )
-    tracked = {p for p in tracked if (root / p).exists()}
-    base = None
-    if since is not None:
-        base = git(root, "merge-base", since, "HEAD").strip()
+    untracked = lines(git(root, "ls-files", "--others", "--exclude-standard"))
+    files = {p for p in {*lines(git(root, "ls-files")), *untracked} if (root / p).exists()}
+    base = git(root, "merge-base", since, "HEAD").strip()
+    changed = {*lines(git(root, "diff", "--name-only", "--no-renames", base)), *untracked}
+    reasons = stated_reasons(git(root, "log", "--format=%B", f"{base}..HEAD") + "\n" + pr_body)
 
-    report = {"fresh": True, "since": since, "docs": [], "uncovered": []}
+    problems, rows = [], []
     for doc in docs:
         path, covers = doc["path"], doc.get("covers", [])
-        entry = {"path": path, "fresh": True, "changed": [], "dead": []}
-        if path not in tracked:
-            entry["missing"] = True
-            entry["fresh"] = False
-        entry["dead"] = [g for g in covers if not any(matches([g], p) for p in tracked)]
-        if since is None:
-            last = git(root, "log", "-1", "--format=%H", "--", path).strip() or None
-            changed, messages = window(root, last)
-        else:
-            changed, messages = window(root, base)
+        if path not in files:
+            problems.append(f"{MAP}: {path} is listed but doesn't exist")
+        for glob in covers:
+            if not any(matches([glob], p) for p in files):
+                problems.append(f"{MAP}: {path} covers {glob}, which matches no file")
         covered = sorted(p for p in changed if matches(covers, p) and p != path)
-        if covered and path not in changed and not acknowledged(messages, path):
-            entry["changed"] = covered
-        if entry["dead"] or entry["changed"]:
-            entry["fresh"] = False
-        report["fresh"] &= entry["fresh"]
-        report["docs"].append(entry)
-
+        rows.append(
+            {
+                "doc": path,
+                "covered_changed": covered,
+                "doc_changed": path in changed,
+                "reason": reasons.get(path),
+                "stale": bool(covered) and path not in changed and path not in reasons,
+                "commands_unresolved": [],
+            }
+        )
+    listed = {doc["path"] for doc in docs}
+    for path in reasons:
+        if path not in listed:
+            problems.append(f"Docs-Unchanged names {path}, which {MAP} does not list")
     every = [g for doc in docs for g in doc.get("covers", [])]
-    report["uncovered"] = sorted(
-        p for p in tracked if matches(config.get("require", []), p) and not matches(every, p)
-    )
-    report["fresh"] &= not report["uncovered"]
-    return report
+    for path in sorted(files):
+        if matches(config.get("require", []), path) and not matches(every, path):
+            problems.append(f"{MAP}: no doc covers {path}")
+    return {
+        "schema": 1,
+        "ok": not problems and not any(row["stale"] for row in rows),
+        "base": base,
+        "commands": "skipped: polli-design ships no command-line binary",
+        "problems": problems,
+        "docs": rows,
+    }
 
 
-def describe(report):
-    out = []
-    for doc in report["docs"]:
-        if doc.get("missing"):
-            out.append(f"{doc['path']}: listed in docs/covers.toml but doesn't exist")
-        for glob in doc["dead"]:
-            out.append(f"{doc['path']}: covers {glob}, which matches no file")
-        for path in doc["changed"]:
+def describe(result):
+    out = list(result["problems"])
+    for row in result["docs"]:
+        if row["stale"]:
             out.append(
-                f"{doc['path']}: {path} changed and the doc didn't "
-                f"(update it, or add 'Docs-Unaffected: {doc['path']}' to a commit)"
+                f"{row['doc']}: {', '.join(row['covered_changed'])} changed and the doc didn't "
+                f"(update it, or add 'Docs-Unchanged: {row['doc']}: <reason>' to a commit "
+                f"message or the pull request body)"
             )
-    for path in report["uncovered"]:
-        out.append(f"{path}: no doc covers it (add it to docs/covers.toml)")
     return out
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--since", metavar="REF", help="check changes after REF's merge base")
-    parser.add_argument("--json", action="store_true", help="print the report as JSON")
+    parser.add_argument("--json", action="store_true", help="print the result as one JSON object")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent)
     args = parser.parse_args()
+    since = args.since or os.environ.get("DOCS_FRESH_BASE") or "origin/main"
     try:
-        report = check(args.root, args.since)
+        result = check(args.root, since, os.environ.get("DOCS_FRESH_PR_BODY", ""))
     except (OSError, KeyError, tomllib.TOMLDecodeError, subprocess.CalledProcessError) as error:
         detail = getattr(error, "stderr", "") or error
         print(f"docs-fresh: {str(detail).strip()}", file=sys.stderr)
         return 2
     if args.json:
-        print(json.dumps(report, indent=2))
+        print(json.dumps(result, indent=2))
     else:
-        findings = describe(report)
+        findings = describe(result)
         print("\n".join(findings) if findings else "Docs are fresh.")
-    return 0 if report["fresh"] else 1
+    return 0 if result["ok"] else 1
 
 
 if __name__ == "__main__":

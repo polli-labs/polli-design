@@ -29,6 +29,9 @@ jobs:
           fetch-depth: 0
       - run: python3 -m unittest discover -s tools -p 'test_*.py'
       - name: Docs changed with the code they cover
+        env:
+          # Read by tools/docs-fresh for `Docs-Unchanged:` lines.
+          DOCS_FRESH_PR_BODY: ${{ github.event.pull_request.body }}
         run: tools/docs-fresh --since "origin/${{ github.base_ref || 'main' }}"
 
   swift:
