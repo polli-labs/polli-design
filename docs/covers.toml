@@ -1,0 +1,39 @@
+# Each doc and the paths it describes; each file has one doc. tools/docs-fresh
+# fails when a change touches a covered path without touching its doc, when a
+# pattern matches no file, or when a file under `require` has no doc.
+# Patterns are repository paths; `*` stays within a directory, `**` crosses.
+
+require = ["Package.swift", "Sources/**", "tools/**", ".github/workflows/**"]
+
+[[doc]]
+path = "README.md"
+covers = [
+  "Package.swift",
+  "Sources/PolliDesign/Glass.swift",
+  "Sources/PolliDesign/Controls.swift",
+  "Sources/PolliDesign/States.swift",
+]
+
+[[doc]]
+path = "docs/tokens.md"
+covers = [
+  "Sources/PolliDesign/Tokens.swift",
+  "Sources/PolliDesign/Palette.swift",
+  "Sources/PolliDesign/Typeface.swift",
+]
+
+[[doc]]
+path = "docs/adopting.md"
+covers = [
+  "Sources/PolliDesign/Parts.swift",
+  "Sources/PolliDesign/MarkedText.swift",
+  "Sources/PolliDesign/DotMatrix.swift",
+]
+
+[[doc]]
+path = "docs/flight-recorder.md"
+covers = ["Sources/FlightRecorder/**"]
+
+[[doc]]
+path = "AGENTS.md"
+covers = ["tools/**", ".github/workflows/**"]
