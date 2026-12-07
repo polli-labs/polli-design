@@ -153,10 +153,30 @@
   @available(macOS 26, *)
   @Test(.enabled(if: ProcessInfo.processInfo.environment["POLLI_DESIGN_SPECIMEN"] != nil))
   @MainActor func specimen() throws {
+    try draw("specimen") { Specimen() }
+  }
+
+  /// Each example document in docs/agent-ui, drawn by `AgentSurfaceView`.
+  @available(macOS 26, *)
+  @Test(.enabled(if: ProcessInfo.processInfo.environment["POLLI_DESIGN_SPECIMEN"] != nil))
+  @MainActor func catalogSpecimen() throws {
+    for (name, surface) in try CatalogExamples.all() {
+      try draw("agent-ui-\(name)") {
+        AgentSurfaceView(surface) { _ in }
+          .frame(width: Size.measure)
+          .padding(Space.l)
+          .background(Palette.ground)
+      }
+    }
+  }
+
+  /// A light and a dark PNG of `view` in POLLI_DESIGN_SPECIMEN.
+  @available(macOS 26, *)
+  @MainActor private func draw(_ stem: String, _ view: () -> some View) throws {
     let dir = URL(filePath: ProcessInfo.processInfo.environment["POLLI_DESIGN_SPECIMEN"] ?? ".")
     try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     for (name, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
-      let host = NSHostingView(rootView: Specimen())
+      let host = NSHostingView(rootView: view())
       host.appearance = NSAppearance(named: appearance)
       host.frame = NSRect(origin: .zero, size: host.fittingSize)
       let window = NSWindow(
@@ -166,7 +186,7 @@
       let rep = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
       host.cacheDisplay(in: host.bounds, to: rep)
       let image = try #require(rep.cgImage)
-      let url = dir.appending(path: "specimen-\(name).png")
+      let url = dir.appending(path: "\(stem)-\(name).png")
       let destination = try #require(
         CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil))
       CGImageDestinationAddImage(destination, image, nil)

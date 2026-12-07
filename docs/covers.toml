@@ -29,6 +29,10 @@ path = "docs/exhibits.md"
 covers = ["Sources/PolliDesign/Exhibits/**"]
 
 [[doc]]
+path = "docs/agent-ui-catalog.md"
+covers = ["Sources/PolliDesign/Catalog/**"]
+
+[[doc]]
 path = "docs/adopting.md"
 covers = [
   "Sources/PolliDesign/Parts.swift",

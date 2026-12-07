@@ -51,7 +51,6 @@ public struct AttentionCard<Exhibit: View>: View {
   var provenance: Provenance
   var exhibit: (Int?) -> Exhibit
   @Environment(\.accessibilityReduceMotion) private var reduced
-  @Environment(\.displayScale) private var scale
   @State private var previewing: Int?
 
   /// `exhibit` draws the state. It is given the index of the action under
@@ -66,26 +65,7 @@ public struct AttentionCard<Exhibit: View>: View {
     self.exhibit = exhibit
   }
 
-  private func buttons(wide: Bool) -> some View {
-    ForEach(Array(actions.enumerated()), id: \.offset) { index, action in
-      Button(action: action.perform) {
-        Text(action.label).frame(maxWidth: wide ? .infinity : nil)
-      }
-      .buttonStyle(ActionButtonStyle(primary: index == 0))
-      .onHover { inside in
-        if inside { previewing = index } else if previewing == index { previewing = nil }
-      }
-    }
-  }
-
-  #if os(macOS)
-    nonisolated static var radius: CGFloat { Radius.l }
-  #else
-    nonisolated static var radius: CGFloat { Radius.xl }
-  #endif
-
   public var body: some View {
-    let shape = RoundedRectangle(cornerRadius: Self.radius, style: .continuous)
     VStack(alignment: .leading, spacing: Space.s) {
       exhibit(previewing)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -99,30 +79,107 @@ public struct AttentionCard<Exhibit: View>: View {
         .foregroundStyle(Palette.ink)
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityAddTraits(.isHeader)
-      // One row where the labels fit; otherwise full-width, one per line.
-      ViewThatFits(in: .horizontal) {
-        HStack(spacing: Space.xs) { buttons(wide: false) }
-        VStack(spacing: Space.xs) { buttons(wide: true) }
+      ActionRow(
+        actions.map { ActionRow.Item($0.label, perform: $0.perform) },
+        hover: { index, inside in
+          if inside { previewing = index } else if previewing == index { previewing = nil }
+        })
+      ProvenanceLine(voice: provenance.voice, proof: provenance.proof) {
+        provenance.line(now: $0)
       }
-      HStack(spacing: Space.xs) {
-        Ring(provenance.voice, size: 7)
-        TimelineView(.periodic(from: .now, by: 30)) { context in
-          Text(provenance.line(now: context.date))
-            .typeface(.meta)
-            .foregroundStyle(Palette.inkSecondary)
-        }
-        if let proof = provenance.proof {
-          Text(proof)
-            .typeface(.mono)
-            .foregroundStyle(Palette.inkTertiary)
-            .truncationMode(.middle)
-        }
-      }
-      .lineLimit(1)
-      .accessibilityElement(children: .combine)
     }
-    .padding(Space.m)
-    .background(Palette.surface, in: shape)
-    .overlay(shape.strokeBorder(Palette.hairline, lineWidth: 1 / scale))
+    .modifier(CardChrome())
+  }
+}
+
+/// The card around a decision: `surface` with a hairline, no shadow.
+@available(macOS 26, *)
+struct CardChrome: ViewModifier {
+  @Environment(\.displayScale) private var scale
+
+  #if os(macOS)
+    nonisolated static var radius: CGFloat { Radius.l }
+  #else
+    nonisolated static var radius: CGFloat { Radius.xl }
+  #endif
+
+  func body(content: Content) -> some View {
+    let shape = RoundedRectangle(cornerRadius: Self.radius, style: .continuous)
+    content
+      .padding(Space.m)
+      .background(Palette.surface, in: shape)
+      .overlay(shape.strokeBorder(Palette.hairline, lineWidth: 1 / scale))
+  }
+}
+
+/// A decision's answers: one row where the labels fit, otherwise full width
+/// and one per line. The first is the primary.
+@available(macOS 26, *)
+struct ActionRow: View {
+  struct Item {
+    var label: String
+    var enabled: Bool
+    var perform: @MainActor () -> Void
+
+    init(_ label: String, enabled: Bool = true, perform: @escaping @MainActor () -> Void) {
+      self.label = label
+      self.enabled = enabled
+      self.perform = perform
+    }
+  }
+
+  var items: [Item]
+  var hover: ((Int, Bool) -> Void)?
+
+  init(_ items: [Item], hover: ((Int, Bool) -> Void)? = nil) {
+    self.items = items
+    self.hover = hover
+  }
+
+  var body: some View {
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: Space.xs) { buttons(wide: false) }
+      VStack(spacing: Space.xs) { buttons(wide: true) }
+    }
+  }
+
+  private func buttons(wide: Bool) -> some View {
+    ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+      Button(action: item.perform) {
+        Text(verbatim: item.label).frame(maxWidth: wide ? .infinity : nil)
+      }
+      .buttonStyle(ActionButtonStyle(primary: index == 0))
+      .disabled(!item.enabled)
+      .onHover { inside in hover?(index, inside) }
+    }
+  }
+}
+
+/// A decision's footnote: a ring for an agent or a dot for a person, who
+/// asked, how long ago, and a proof id in mono.
+@available(macOS 26, *)
+struct ProvenanceLine: View {
+  var voice: Voice
+  var proof: String?
+  /// "Dream · 4 min ago" at a given now.
+  var line: (Date) -> String
+
+  var body: some View {
+    HStack(spacing: Space.xs) {
+      Ring(voice, size: 7)
+      TimelineView(.periodic(from: .now, by: 30)) { context in
+        Text(verbatim: line(context.date))
+          .typeface(.meta)
+          .foregroundStyle(Palette.inkSecondary)
+      }
+      if let proof {
+        Text(verbatim: proof)
+          .typeface(.mono)
+          .foregroundStyle(Palette.inkTertiary)
+          .truncationMode(.middle)
+      }
+    }
+    .lineLimit(1)
+    .accessibilityElement(children: .combine)
   }
 }

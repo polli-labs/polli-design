@@ -11,7 +11,7 @@ public struct MetricDelta: Hashable, Sendable {
   public enum Unit: Hashable, Sendable {
     /// Bytes, in the Finder's decimal steps: `81.9 MB`, `0 B`.
     case bytes
-    /// Seconds: `320 ms`, `4.0 s`, `2.5 min`, `1.5 h`.
+    /// Seconds: `130 µs`, `320 ms`, `4.0 s`, `2.5 min`, `1.5 h`.
     case seconds
     /// A whole count: `1,204`.
     case count
@@ -69,6 +69,7 @@ public struct MetricDelta: Hashable, Sendable {
       return sign + stepped(v, base: 1000, units: ["B", "KB", "MB", "GB", "TB", "PB"])
     case .seconds:
       if v == 0 { return "0 s" }
+      if v < 0.0009995 { return "\(sign)\(Int((v * 1_000_000).rounded())) µs" }
       if v < 0.9995 { return "\(sign)\(Int((v * 1000).rounded())) ms" }
       if v < 59.95 { return sign + tenths(v) + " s" }
       if v < 3597 { return sign + tenths(v / 60) + " min" }

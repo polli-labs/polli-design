@@ -32,7 +32,7 @@ ReceiptTrack([
 | Unit | Value is | Reads |
 |---|---|---|
 | `.bytes` | bytes | `0 B`, `999 B`, `1.5 KB`, `81.9 MB`, `2.0 GB`: the Finder's decimal steps |
-| `.seconds` | seconds | `0 s`, `320 ms`, `4.0 s`, `2.5 min`, `1.5 h` |
+| `.seconds` | seconds | `0 s`, `130 µs`, `320 ms`, `4.0 s`, `2.5 min`, `1.5 h` |
 | `.count` | a whole number | `7`, `1,204` |
 | `.percent` | a fraction of one | `94%` |
 

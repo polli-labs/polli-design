@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "surfaceId": "polli-design-agents-seam",
+  "catalogId": "https://github.com/polli-labs/polli-design/blob/main/docs/agent-ui-catalog.md",
+  "components": [
+    {
+      "id": "root",
+      "component": "Decision",
+      "ask": "Does “Rare by design” keep “loudly noted”?",
+      "exhibit": [
+        "quoted",
+        "restated"
+      ],
+      "children": [
+        "wording",
+        "answer"
+      ],
+      "origin": "PL-1638 lane",
+      "raised": "2026-12-07T23:14:18Z",
+      "proof": "AGENTS.md:23"
+    },
+    {
+      "id": "quoted",
+      "component": "HighlightedText",
+      "source": "EXCEPTIONS.md, quoted as Caleb's, 2026-12-02",
+      "spans": [
+        {
+          "text": "they should share ui kit/framework/design language for that matter too; with exceptions rare and loudly noted per-app.",
+          "voice": "yours"
+        }
+      ]
+    },
+    {
+      "id": "restated",
+      "component": "HighlightedText",
+      "source": "AGENTS.md",
+      "spans": [
+        {
+          "text": "An app's departure from a token or part goes in EXCEPTIONS.md with its reason, in the same PR as the app change. ",
+          "voice": "theirs"
+        },
+        {
+          "text": "Rare by design.",
+          "voice": "open"
+        }
+      ]
+    },
+    {
+      "id": "wording",
+      "component": "InlineNote",
+      "label": "Your wording",
+      "value": {
+        "path": "/wording"
+      }
+    },
+    {
+      "id": "answer",
+      "component": "ActionBar",
+      "actions": [
+        {
+          "label": "Keep “Rare by design”",
+          "action": {
+            "event": {
+              "name": "close_seam",
+              "context": {
+                "seam": "AGENTS.md:23",
+                "resolution": "keep"
+              }
+            }
+          }
+        },
+        {
+          "label": "Use my wording",
+          "requires": "/wording",
+          "action": {
+            "event": {
+              "name": "close_seam",
+              "context": {
+                "seam": "AGENTS.md:23",
+                "resolution": "rewrite",
+                "text": {
+                  "path": "/wording"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "data": {
+    "wording": ""
+  }
+}
