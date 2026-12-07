@@ -46,6 +46,7 @@ VStack(alignment: .leading, spacing: Space.xxs) {
 | Parts | `Ring`, `Count`, `Pressable`, `SectionLabel`, `Hairline`, `DotStrip`, `DotMatrix`, `MarkedText` with `Passage` and `Run`, `VoiceRule` |
 | Glass | `GlassCluster`, `.floatingBar { }`, `.notice(_:)`. Glass is for controls only; content stays opaque |
 | Controls | `.buttonStyle(.action)` and `.buttonStyle(.primaryAction)` for buttons on content |
+| Exhibits | `ReceiptTrack` of `MetricDelta`, `SeamBar`, `BeforeAfterFrame`, `AttentionCard`: a state shown instead of described. [docs/exhibits.md](docs/exhibits.md) |
 | States | `EmptyState`, `LoadingState`, `ErrorState`, `PartialState`, `OfflineState`, `SlowHostState`, and `Age` for how long ago |
 
 The design language these implement, with its review criteria, is
