@@ -10,3 +10,4 @@ removed, and the app goes back to the package.
 
 | App | Token or part | Instead | Why | Decided on |
 |---|---|---|---|---|
+| Scrap | `Palette` in the recording overlays (`AreaPicker`, `InputOverlay`) | Fixed black dimming and key labels, white outlines, white, orange and teal click rings, yellow marks | They draw over any screen and are burned into videos watched in either appearance, so they need fixed contrast, not the window palette. Scrap's own windows and menu bar mark use the package | PL-1610 |
