@@ -5,10 +5,12 @@ import SwiftUI
 
 /// A button on content: `fill` for most, `accent` for the pane's one primary
 /// action. 28 pt high with a 6 pt radius on Desk; 48 pt and 14 pt on Pocket.
+/// A disabled one dims to 40%.
 @available(macOS 26, *)
 public struct ActionButtonStyle: ButtonStyle {
   var primary: Bool
   @Environment(\.accessibilityReduceMotion) private var reduced
+  @Environment(\.isEnabled) private var enabled
 
   public init(primary: Bool = false) { self.primary = primary }
 
@@ -32,6 +34,8 @@ public struct ActionButtonStyle: ButtonStyle {
         in: RoundedRectangle(cornerRadius: Self.radius, style: .continuous)
       )
       .contentShape(RoundedRectangle(cornerRadius: Self.radius, style: .continuous))
+      // A button that can't be pressed yet dims as an asleep host does.
+      .opacity(enabled ? 1 : 0.4)
       .scaleEffect(configuration.isPressed && !reduced ? Motion.pressScale : 1)
       .animation(Motion.press, value: configuration.isPressed)
   }

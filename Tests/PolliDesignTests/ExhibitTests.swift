@@ -32,7 +32,8 @@ import Testing
 @available(macOS 26, *)
 @Test func secondsCountsAndPercents() {
   let seconds: [(Double, String)] = [
-    (0, "0 s"), (0.32, "320 ms"), (0.9996, "1.0 s"), (1.5, "1.5 s"), (4, "4.0 s"),
+    (0, "0 s"), (0.00013, "130 µs"), (0.0139, "14 ms"), (0.32, "320 ms"), (0.9996, "1.0 s"),
+    (1.5, "1.5 s"), (4, "4.0 s"),
     (59.96, "1.0 min"), (150, "2.5 min"), (5_400, "1.5 h"),
   ]
   for (value, text) in seconds {

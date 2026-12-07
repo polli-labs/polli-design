@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "surfaceId": "pl-1633-rex-skill-owner",
+  "catalogId": "https://github.com/polli-labs/polli-design/blob/main/docs/agent-ui-catalog.md",
+  "components": [
+    {
+      "id": "root",
+      "component": "Decision",
+      "ask": "Who keeps the rex skill current?",
+      "exhibit": [
+        "hosts"
+      ],
+      "children": [
+        "owner",
+        "answer"
+      ],
+      "origin": "External-adoption lane",
+      "raised": "2026-12-07T23:14:18Z",
+      "proof": "PL-1633"
+    },
+    {
+      "id": "hosts",
+      "component": "HostMatrix",
+      "columns": [
+        "rex",
+        "Installed in",
+        "Skill from",
+        "Running"
+      ],
+      "rows": [
+        {
+          "host": "carbon",
+          "cells": [
+            "1.0.1",
+            "~/.local/bin",
+            "comb library",
+            "yes"
+          ]
+        },
+        {
+          "host": "mba",
+          "cells": [
+            "1.0.1",
+            "~/.local/bin",
+            "comb library",
+            "yes"
+          ]
+        },
+        {
+          "host": "blade",
+          "cells": [
+            "1.0.1",
+            "/usr/bin",
+            "comb library",
+            "yes"
+          ]
+        },
+        {
+          "host": "worm",
+          "cells": [
+            "1.0.1",
+            "/usr/bin",
+            "comb library",
+            "yes"
+          ]
+        },
+        {
+          "host": "pop-xps",
+          "cells": [
+            "1.0.1",
+            "/usr/bin",
+            "comb library",
+            "yes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "owner",
+      "component": "ChoiceGroup",
+      "value": {
+        "path": "/mode"
+      },
+      "recommended": "mirror",
+      "options": [
+        {
+          "value": "mirror",
+          "label": "The Rex app, mirrored by comb",
+          "detail": "Each app update reaches the other hosts"
+        },
+        {
+          "value": "managed",
+          "label": "The comb library",
+          "detail": "As now: an app update waits for a library change"
+        },
+        {
+          "value": "local",
+          "label": "Each host on its own",
+          "detail": "Nothing propagates and nothing asks"
+        }
+      ]
+    },
+    {
+      "id": "answer",
+      "component": "ActionBar",
+      "actions": [
+        {
+          "label": "Set the owner",
+          "requires": "/mode",
+          "action": {
+            "event": {
+              "name": "adopt_external_skill",
+              "context": {
+                "skill": "rex",
+                "mode": {
+                  "path": "/mode"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "data": {}
+}

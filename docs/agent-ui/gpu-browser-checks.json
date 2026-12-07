@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "surfaceId": "pl-1395-gpu-browser-checks",
+  "catalogId": "https://github.com/polli-labs/polli-design/blob/main/docs/agent-ui-catalog.md",
+  "components": [
+    {
+      "id": "root",
+      "component": "Decision",
+      "ask": "Where should GPU browser checks run?",
+      "exhibit": [
+        "worm-3090",
+        "blade-3090",
+        "blade-2080"
+      ],
+      "children": [
+        "route",
+        "answer"
+      ],
+      "origin": "GPU browser-checks lane",
+      "raised": "2026-11-25T22:43:07Z",
+      "proof": "PL-1395"
+    },
+    {
+      "id": "worm-3090",
+      "component": "LiveProbe",
+      "subject": "worm · RTX 3090",
+      "check": "Chromium WebGL shader and readback",
+      "state": "ok",
+      "reading": "ANGLE on Vulkan",
+      "metric": {
+        "label": "Median, software → GPU",
+        "before": 0.0139,
+        "after": 0.00013,
+        "unit": "seconds"
+      },
+      "observed": "2026-11-25T20:43:58Z"
+    },
+    {
+      "id": "blade-3090",
+      "component": "LiveProbe",
+      "subject": "blade · RTX 3090",
+      "check": "Free for a browser check",
+      "state": "unavailable",
+      "reading": "9.3 of 24 GB held by other jobs",
+      "observed": "2026-12-07T23:14:18Z"
+    },
+    {
+      "id": "blade-2080",
+      "component": "LiveProbe",
+      "subject": "blade · RTX 2080 Ti",
+      "check": "Free for a browser check",
+      "state": "unavailable",
+      "reading": "8.0 of 11 GB held by other jobs",
+      "observed": "2026-12-07T23:14:18Z"
+    },
+    {
+      "id": "route",
+      "component": "ChoiceGroup",
+      "value": {
+        "path": "/route"
+      },
+      "recommended": "worm",
+      "options": [
+        {
+          "value": "worm",
+          "label": "On worm",
+          "detail": "WebGL and WebGPU verified on its 3090"
+        },
+        {
+          "value": "blade",
+          "label": "On blade, once a card is free",
+          "detail": "A job owner releases one card first"
+        }
+      ]
+    },
+    {
+      "id": "answer",
+      "component": "ActionBar",
+      "actions": [
+        {
+          "label": "Set the route",
+          "requires": "/route",
+          "action": {
+            "event": {
+              "name": "route_gpu_browser_checks",
+              "context": {
+                "host": {
+                  "path": "/route"
+                },
+                "issue": "PL-1395"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "data": {}
+}

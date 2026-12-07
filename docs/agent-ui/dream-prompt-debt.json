@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "surfaceId": "pl-1634-dream-prompt-debt",
+  "catalogId": "https://github.com/polli-labs/polli-design/blob/main/docs/agent-ui-catalog.md",
+  "components": [
+    {
+      "id": "root",
+      "component": "Decision",
+      "ask": "Which of comb-dream's rules move into code?",
+      "exhibit": [
+        "cap"
+      ],
+      "children": [
+        "rules",
+        "answer"
+      ],
+      "origin": "Dream",
+      "raised": "2026-12-07T17:53:28Z",
+      "proof": "PL-1634"
+    },
+    {
+      "id": "cap",
+      "component": "MoveDiff",
+      "from": "comb-dream SKILL.md · Limits",
+      "to": "comb-core · before each Dream commit",
+      "lines": [
+        "Delete at most 200 lines in one run, counted as git counts them. Check it before each commit."
+      ],
+      "becomes": [
+        "A Dream commit past 200 deleted lines is refused, with the count."
+      ]
+    },
+    {
+      "id": "rules",
+      "component": "MultiChecklist",
+      "label": "Rules",
+      "value": {
+        "path": "/rules"
+      },
+      "items": [
+        {
+          "value": "cap",
+          "label": "Enforce the 200-line deletion cap",
+          "detail": "Stated in the skill, checked nowhere"
+        },
+        {
+          "value": "enforceable",
+          "label": "Move 14 more rules into comb-core",
+          "detail": "Each becomes a check with a test"
+        },
+        {
+          "value": "repeats",
+          "label": "Delete 51 lines comb-core already enforces",
+          "detail": "The skill repeats checks person.rs runs"
+        },
+        {
+          "value": "gates",
+          "label": "Delete 9 version gates",
+          "detail": "Each names a release every host is past"
+        }
+      ]
+    },
+    {
+      "id": "answer",
+      "component": "ActionBar",
+      "actions": [
+        {
+          "label": "Compile the ticked rules",
+          "requires": "/rules",
+          "action": {
+            "event": {
+              "name": "compile_prompt_debt",
+              "context": {
+                "skill": "comb-dream",
+                "rules": {
+                  "path": "/rules"
+                }
+              }
+            }
+          }
+        },
+        {
+          "label": "Keep the skill as written",
+          "action": {
+            "event": {
+              "name": "keep_prompt_debt",
+              "context": {
+                "skill": "comb-dream"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "data": {
+    "rules": []
+  }
+}
