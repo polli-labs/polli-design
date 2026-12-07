@@ -107,6 +107,27 @@
             }
           }
         }
+        section("Exhibits") {
+          VStack(alignment: .leading, spacing: Space.m) {
+            ReceiptTrack(ExhibitSample.receipts)
+            SeamBar("Voice purity", segments: SeamBar.voices(yours: 371, theirs: 38, open: 6))
+            SeamBar("Health coverage", segments: SeamBar.coverage(41, of: 47), was: 0.72)
+            BeforeAfterFrame(mode: .split) {
+              Text("retries = 41").typeface(.mono).foregroundStyle(Palette.inkSecondary)
+            } after: {
+              Text("retries = 3").typeface(.mono).foregroundStyle(Palette.ink)
+            }
+            AttentionCard(
+              "Should blade have a browser tool?",
+              actions: [.init("Install on blade") {}, .init("Keep blade headless") {}],
+              provenance: .init(
+                "Dream", raised: Date().addingTimeInterval(-240), proof: "polli://dream/7f3a")
+            ) { _ in
+              ReceiptTrack([ExhibitSample.receipts[0]])
+            }
+          }
+          .frame(width: 400)
+        }
       }
       .padding(Space.l)
       .frame(width: 520, alignment: .leading)
@@ -119,6 +140,14 @@
         content()
       }
     }
+  }
+
+  @available(macOS 26, *)
+  private enum ExhibitSample {
+    static let receipts = [
+      MetricDelta("Footprint", before: 81_900_000, after: 0, unit: .bytes),
+      MetricDelta("Launch", before: 4.0, after: 1.5, unit: .seconds),
+    ]
   }
 
   @available(macOS 26, *)
