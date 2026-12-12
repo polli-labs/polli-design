@@ -116,7 +116,13 @@ private func hex(_ color: Color, _ scheme: ColorScheme) -> String {
     #expect(face.pocketWeight == weights[row["Pocket weight"] ?? ""], "\(name) Pocket weight")
     #expect(face.textStyle == styles[row["Scales with"] ?? ""], "\(name) text style")
     #expect(face.lineHeight == 1.4)
-    #expect(face.design == (name == "Typeface.mono" ? .monospaced : .default))
+    let expectedDesign: Font.Design =
+      switch name {
+      case "Typeface.mono": .monospaced
+      case "Typeface.ask": .serif
+      default: .default
+      }
+    #expect(face.design == expectedDesign)
   }
   #expect(Typeface.body.reading.lineHeight == 1.5)
 }

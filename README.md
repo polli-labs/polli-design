@@ -45,7 +45,7 @@ VStack(alignment: .leading, spacing: Space.xxs) {
 | Tokens | `Palette`, `Voice`, `Typeface` with `.typeface(_:)`, `Space`, `Radius`, `Size`, `Motion`. Values and the reasons they differ from the North Star are in [docs/tokens.md](docs/tokens.md) |
 | Parts | `Ring`, `Count`, `Pressable`, `SectionLabel`, `Hairline`, `DotStrip`, `DotMatrix`, `MarkedText` with `Passage` and `Run`, `VoiceRule` |
 | Glass | `GlassCluster`, `.floatingBar { }`, `.notice(_:)`. Glass is for controls only; content stays opaque |
-| Controls | `.buttonStyle(.action)` and `.buttonStyle(.primaryAction)` for buttons on content; a disabled one dims to 40% |
+| Controls | `.buttonStyle(.action)` (`surface` with a 1 px hairline) and `.buttonStyle(.primaryAction)` (vermilion `accent`) for buttons on content; a disabled one dims to 40% |
 | Exhibits | `ReceiptTrack` of `MetricDelta`, `SeamBar`, `BeforeAfterFrame`, `AttentionCard`: a state shown instead of described. [docs/exhibits.md](docs/exhibits.md) |
 | Agent UI | `AgentSurface` reads a decision an agent sends as schema-1 JSON (A2UI's grammar, this package's catalog); `AgentSurfaceView` draws it and hands back an `AgentAction`. [docs/agent-ui-catalog.md](docs/agent-ui-catalog.md) |
 | States | `EmptyState`, `LoadingState`, `ErrorState`, `PartialState`, `OfflineState`, `SlowHostState`, and `Age` for how long ago |

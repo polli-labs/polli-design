@@ -53,8 +53,8 @@ public enum Size {
   public static let pocketDock: CGFloat = 50
   /// The smallest touch target.
   public static let touchTarget: CGFloat = 44
-  /// The widest a line of reading text runs: about 70 characters of 13 pt SF.
-  public static let measure: CGFloat = 440
+  /// The widest a line of reading text runs: about 72 characters with generous plate margins.
+  public static let measure: CGFloat = 480
 }
 
 /// One curve, a few durations. Ease out, never in; nothing bounces; a key

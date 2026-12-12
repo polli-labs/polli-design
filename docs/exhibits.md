@@ -12,7 +12,7 @@ exhibit.
 
 | Part | Draws | Use it for |
 |---|---|---|
-| `ReceiptTrack` of `MetricDelta` | A row per measurement: `81.9 MB → 0 B` over a before bar and an after bar | What a fix, a release or a run changed |
+| `ReceiptTrack` of `MetricDelta` | A row per measurement: `81.9 MB → 0 B` over 24-cell stepped before and after precision bars | What a fix, a release or a run changed |
 | `SeamBar` | One strip of a whole, its first segment read as a percent, a tick where it stood before | Grain's voice purity, Comb's health coverage, Recall's corpus coverage |
 | `BeforeAfterFrame` | Two states of one thing, split or switched | A text, config or UI change |
 | `AttentionCard` | The exhibit, one ask, up to three actions, who asked | Any decision a person is asked to make |
@@ -38,10 +38,11 @@ ReceiptTrack([
 
 - The text is the same in every locale, so a column of receipts aligns and
   a receipt pasted into an issue matches the screen.
-- Both bars of a row share one scale, the longer being full width; rows do
-  not share a scale with each other.
-- A value of zero draws no bar, and the empty track is the statement. A
-  value above zero never rounds away: it keeps a dot (`barWidth`).
+- Both stepped bars of a row share one 24-cell scale, the longer filling the
+  track and the after bar drawn in vermilion `accent` with right-aligned mono
+  `changeText`; rows do not share a scale with each other.
+- A value of zero lights no cells, and the empty track is the statement. A
+  value above zero never rounds away: it keeps at least one lit cell (`barWidth`).
 - A value that wasn't measured gets no row. Don't pass zero for it; the
   FlightRecorder rule (absent, never zero) holds here too.
 
@@ -100,9 +101,11 @@ AttentionCard(
 }
 ```
 
-Top to bottom: the exhibit on `ground`, the ask in `Typeface.ask`, the
-actions, and one footnote line: a ring for an agent or a dot for a person,
-who asked, how long ago, and a proof id in mono.
+Top to bottom, separated by `1 px` hairlines inside `Space.l` (24 pt) plate
+padding: the exhibit directly on `surface`, the ask in serif `Typeface.ask`,
+the actions, and one quiet footer line: a ring for an agent or a dot for a
+person, who asked, and a proof id in mono (with `raised` kept in a hover
+tooltip and accessibility metadata instead of printed inline).
 
 - **The exhibit comes first** and is given the index of the action under
   the pointer, so it can draw what that action would leave. On Pocket there
@@ -114,8 +117,9 @@ who asked, how long ago, and a proof id in mono.
   The first action is the primary; a card shows at most three and drops the
   rest. They sit in one row where the labels fit and stack full-width
   where they don't.
-- The card is `surface` with a hairline, radius `Radius.l` on Desk and
-  `Radius.xl` on Pocket, no shadow.
+- The card is a box-free `surface` plate with a 1 px hairline border, radius
+  `Radius.m` on Desk and `Radius.l` on Pocket, no shadow and no nested inner
+  box around the exhibit.
 
 ## Seeing them
 

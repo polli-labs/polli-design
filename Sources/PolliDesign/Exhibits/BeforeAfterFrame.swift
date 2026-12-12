@@ -55,7 +55,7 @@ public struct BeforeAfterFrame<Before: View, After: View>: View {
   public var body: some View {
     switch mode {
     case .split:
-      HStack(alignment: .top, spacing: Space.s) {
+      HStack(alignment: .top, spacing: Space.m) {
         pane(.before) { before }
         Hairline(.vertical)
         pane(.after) { after }

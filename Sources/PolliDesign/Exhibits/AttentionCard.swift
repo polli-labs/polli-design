@@ -66,47 +66,52 @@ public struct AttentionCard<Exhibit: View>: View {
   }
 
   public var body: some View {
-    VStack(alignment: .leading, spacing: Space.s) {
+    VStack(alignment: .leading, spacing: Space.l) {
       exhibit(previewing)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(Space.s)
-        .background(
-          Palette.ground, in: RoundedRectangle(cornerRadius: Radius.m, style: .continuous)
-        )
         .animation(Motion.fold(reduced: reduced), value: previewing)
-      Text(ask)
-        .typeface(.ask)
-        .foregroundStyle(Palette.ink)
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityAddTraits(.isHeader)
-      ActionRow(
-        actions.map { ActionRow.Item($0.label, perform: $0.perform) },
-        hover: { index, inside in
-          if inside { previewing = index } else if previewing == index { previewing = nil }
-        })
-      ProvenanceLine(voice: provenance.voice, proof: provenance.proof) {
-        provenance.line(now: $0)
+      Hairline()
+      VStack(alignment: .leading, spacing: Space.m) {
+        Text(ask)
+          .typeface(.ask)
+          .foregroundStyle(Palette.ink)
+          .fixedSize(horizontal: false, vertical: true)
+          .accessibilityAddTraits(.isHeader)
+        ActionRow(
+          actions.map { ActionRow.Item($0.label, perform: $0.perform) },
+          hover: { index, inside in
+            if inside { previewing = index } else if previewing == index { previewing = nil }
+          })
+      }
+      VStack(alignment: .leading, spacing: Space.s) {
+        Hairline()
+        ProvenanceLine(
+          origin: provenance.origin, voice: provenance.voice, proof: provenance.proof
+        ) {
+          provenance.line(now: $0)
+        }
       }
     }
     .modifier(CardChrome())
   }
 }
 
-/// The card around a decision: `surface` with a hairline, no shadow.
+/// The architectural plate around a decision: `surface` with a crisp 1px
+/// hairline, generous 24pt padding, no nested box, no shadow.
 @available(macOS 26, *)
 struct CardChrome: ViewModifier {
   @Environment(\.displayScale) private var scale
 
   #if os(macOS)
-    nonisolated static var radius: CGFloat { Radius.l }
+    nonisolated static var radius: CGFloat { Radius.s }
   #else
-    nonisolated static var radius: CGFloat { Radius.xl }
+    nonisolated static var radius: CGFloat { Radius.m }
   #endif
 
   func body(content: Content) -> some View {
     let shape = RoundedRectangle(cornerRadius: Self.radius, style: .continuous)
     content
-      .padding(Space.m)
+      .padding(Space.l)
       .background(Palette.surface, in: shape)
       .overlay(shape.strokeBorder(Palette.hairline, lineWidth: 1 / scale))
   }
@@ -155,31 +160,36 @@ struct ActionRow: View {
   }
 }
 
-/// A decision's footnote: a ring for an agent or a dot for a person, who
-/// asked, how long ago, and a proof id in mono.
+/// A decision's quiet footer: voice marker and origin on the left, proof id
+/// right-aligned in mono; timestamp kept in tooltip rather than stacked inline.
 @available(macOS 26, *)
 struct ProvenanceLine: View {
+  var origin: String
   var voice: Voice
   var proof: String?
-  /// "Dream · 4 min ago" at a given now.
+  /// "Dream · 4 min ago" at a given now, surfaced in tooltip and accessibility.
   var line: (Date) -> String
 
   var body: some View {
-    HStack(spacing: Space.xs) {
-      Ring(voice, size: 7)
-      TimelineView(.periodic(from: .now, by: 30)) { context in
-        Text(verbatim: line(context.date))
+    TimelineView(.periodic(from: .now, by: 60)) { context in
+      let detail = line(context.date)
+      HStack(spacing: Space.xs) {
+        Ring(voice, size: 7)
+        Text(verbatim: origin)
           .typeface(.meta)
           .foregroundStyle(Palette.inkSecondary)
+        Spacer(minLength: Space.s)
+        if let proof {
+          Text(verbatim: proof)
+            .typeface(.mono)
+            .foregroundStyle(Palette.inkTertiary)
+            .truncationMode(.middle)
+        }
       }
-      if let proof {
-        Text(verbatim: proof)
-          .typeface(.mono)
-          .foregroundStyle(Palette.inkTertiary)
-          .truncationMode(.middle)
-      }
+      .lineLimit(1)
+      .help(detail)
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(proof.map { "\(detail), \($0)" } ?? detail)
     }
-    .lineLimit(1)
-    .accessibilityElement(children: .combine)
   }
 }

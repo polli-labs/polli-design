@@ -73,8 +73,9 @@ public struct Typeface: Sendable, Hashable {
     desk: 30, pocket: 30, weight: .bold, textStyle: .largeTitle)
   /// The one big number in a pane. Desk only.
   public static let figure = Typeface(desk: 22, pocket: 22, weight: .semibold, textStyle: .title)
-  /// A decision's question.
-  public static let ask = Typeface(desk: 15, pocket: 19, weight: .semibold, textStyle: .title3)
+  /// A decision's question, set in editorial serif for typographic contrast against SF Pro body.
+  public static let ask = Typeface(
+    desk: 18, pocket: 21, weight: .medium, design: .serif, textStyle: .title3)
   /// Run and item titles. Desk only.
   public static let objectTitle = Typeface(
     desk: 17, pocket: 17, weight: .semibold, textStyle: .title2)

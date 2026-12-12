@@ -72,6 +72,11 @@ import Testing
   #expect(ReceiptTrack.barWidth(0.0001, in: 300) == Space.xxs)
   #expect(ReceiptTrack.barWidth(4, in: 300) == 300)
   #expect(ReceiptTrack.barWidth(0.5, in: 0) == 0)
+  #expect(ReceiptTrack.litSegments(0, of: 24) == 0)
+  #expect(ReceiptTrack.litSegments(0.0001, of: 24) == 1)
+  #expect(ReceiptTrack.litSegments(0.5, of: 24) == 12)
+  #expect(ReceiptTrack.litSegments(1, of: 24) == 24)
+  #expect(ReceiptTrack.litSegments(2, of: 24) == 24)
 }
 
 @available(macOS 26, *)
