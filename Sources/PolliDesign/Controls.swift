@@ -3,13 +3,15 @@
 
 import SwiftUI
 
-/// A button on content: `fill` for most, `accent` for the pane's one primary
-/// action. 28 pt high with a 6 pt radius on Desk; 48 pt and 14 pt on Pocket.
+/// A button on content: `surface` with a hairline for secondary actions,
+/// Atelier vermilion `accent` for the pane's one primary action.
+/// 28 pt high with a 6 pt radius on Desk; 48 pt and 10 pt on Pocket.
 /// A disabled one dims to 40%.
 @available(macOS 26, *)
 public struct ActionButtonStyle: ButtonStyle {
   var primary: Bool
   @Environment(\.accessibilityReduceMotion) private var reduced
+  @Environment(\.displayScale) private var scale
   @Environment(\.isEnabled) private var enabled
 
   public init(primary: Bool = false) { self.primary = primary }
@@ -19,21 +21,22 @@ public struct ActionButtonStyle: ButtonStyle {
     static let radius = Radius.s
   #else
     static let height = Size.pocketButton
-    static let radius = Radius.l
+    static let radius = Radius.m
   #endif
 
   public func makeBody(configuration: Configuration) -> some View {
+    let shape = RoundedRectangle(cornerRadius: Self.radius, style: .continuous)
     configuration.label
       .typeface(.action)
       .lineLimit(1)
-      .padding(.horizontal, Space.s)
+      .padding(.horizontal, Space.m)
       .frame(minHeight: Self.height)
       .foregroundStyle(primary ? Palette.onAccent : Palette.ink)
-      .background(
-        primary ? Palette.accent : Palette.fill,
-        in: RoundedRectangle(cornerRadius: Self.radius, style: .continuous)
+      .background(primary ? Palette.accent : Palette.surface, in: shape)
+      .overlay(
+        shape.strokeBorder(primary ? .clear : Palette.hairline, lineWidth: 1 / scale)
       )
-      .contentShape(RoundedRectangle(cornerRadius: Self.radius, style: .continuous))
+      .contentShape(shape)
       // A button that can't be pressed yet dims as an asleep host does.
       .opacity(enabled ? 1 : 0.4)
       .scaleEffect(configuration.isPressed && !reduced ? Motion.pressScale : 1)

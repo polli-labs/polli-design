@@ -17,7 +17,7 @@ in the source together.
    Amber that breathes means the boundary is open. Grain made it for text;
    Desk and Pocket use it for marks, proposals and routes too.
 2. **Amber is only an open seam.** Never a warning, a badge or a selection.
-   Needs-you is the accent. Nothing in the system is red.
+   Needs-you and primary actions use Atelier vermilion (`Palette.accent`).
 3. **State is drawn, not described.** A decision carries a picture that
    previews its primary action; a host that is asleep is dimmed, not flagged.
 
@@ -27,22 +27,22 @@ OKLCH is the source; the sRGB value is derived from it and is what ships.
 
 | Token | Swift | Light OKLCH | Light | Dark OKLCH | Dark | Use |
 |---|---|---|---|---|---|---|
-| `--ground` | `Palette.ground` | `96.5% .013 87` | `#f7f3ea` | `20.9% .008 95` | `#191814` | Detail panes, inspector, Pocket's page |
-| `--surface` | `Palette.surface` | `98.5% .008 91` | `#fcfaf4` | `23.9% .009 98` | `#201f1a` | Window content, cards |
-| `--rail` | `Palette.rail` | `93.2% .020 88` | `#eee8da` | `18.6% .008 95` | `#14130f` | Desk's rail tint, under the system sidebar material |
-| `--fill` | `Palette.fill` | `90.8% .024 88` | `#e7e0cf` | `29.2% .014 96` | `#2e2c24` | Selected row, chips, secondary buttons |
-| `--line` | `Palette.hairline` | `89% .022 86` | `#e1dacb` | `31.6% .014 95` | `#34322a` | Every divider and card edge; unlit dots |
-| `--ink` | `Palette.ink` | `22.3% .010 89` | `#1d1b16` | `92.8% .015 90` | `#ebe7dc` | Text, lit dots, active run bars, gauges |
-| `--ink-2` | `Palette.inkSecondary` | `52.9% .021 86` | `#716b5e` | `67.4% .023 89` | `#9c9687` | Metadata, captions |
-| `--ink-3` | `Palette.inkTertiary` | `70% .020 86` | `#a49e91` | `50% .020 89` | `#686357` | Cluster labels, unread outlines; never body text |
-| `--accent` | `Palette.accent` | `44% .081 151` | `#2d5f3b` | `77.8% .075 152` | `#93c59f` | The primary action, the needs-you count, the Trust ring |
-| `--on-accent` | `Palette.onAccent` | `98.5% .008 91` | `#fcfaf4` | `20% .020 150` | `#101911` | Text on accent |
+| `--ground` | `Palette.ground` | `95.2% .009 85` | `#f2efe9` | `14.5% .002 286` | `#0a0a0b` | Detail panes, inspector, Pocket's page (Day paper / Night obsidian) |
+| `--surface` | `Palette.surface` | `97.3% .007 88` | `#f8f6f1` | `19.1% .003 286` | `#141416` | Window content, architectural plates and cards |
+| `--rail` | `Palette.rail` | `92.5% .012 85` | `#eae6dd` | `17.8% .003 286` | `#111113` | Desk's rail tint, under the system sidebar material |
+| `--fill` | `Palette.fill` | `92.8% .012 86` | `#ebe7de` | `22.2% .005 301` | `#1c1b1e` | Selected row, chips, tonal surfaces |
+| `--line` | `Palette.hairline` | `88.6% .015 85` | `#ded9ce` | `25.2% .004 84` | `#232220` | Every divider and plate edge; unlit dots and meter ticks |
+| `--ink` | `Palette.ink` | `20.9% .004 286` | `#18181a` | `94.2% .010 85` | `#efece5` | Text, lit dots, active run bars, gauges |
+| `--ink-2` | `Palette.inkSecondary` | `45.3% .009 84` | `#58554f` | `68.5% .014 85` | `#9e998f` | Metadata, captions |
+| `--ink-3` | `Palette.inkTertiary` | `62.6% .014 85` | `#8c877d` | `49.8% .011 85` | `#66625b` | Cluster labels, unread outlines, quiet gutters; never body text |
+| `--accent` | `Palette.accent` | `54.2% .158 31` | `#bf3f2a` | `63.8% .168 30` | `#e05842` | The primary action, the needs-you count, high-conviction markers (vermilion) |
+| `--on-accent` | `Palette.onAccent` | `97.3% .007 88` | `#f8f6f1` | `14.5% .002 286` | `#0a0a0b` | Text on accent |
 
 ### Authorship
 
 | Token | Swift | Light OKLCH | Light | Dark OKLCH | Dark | Drawn as |
 |---|---|---|---|---|---|---|
-| `--ink` | `Voice.yours.text` | `22.3% .010 89` | `#1d1b16` | `92.8% .015 90` | `#ebe7dc` | Full ink |
+| `--ink` | `Voice.yours.text` | `20.9% .004 286` | `#18181a` | `94.2% .010 85` | `#efece5` | Full ink |
 | `--yours` | `Voice.yours.rule` | `35.1% .039 60` | `#4a3626` | `80% .040 60` | `#d2b8a5` | A 1 pt solid rule at the leading edge; a person's flag dot; pressed mark pills |
 | `--theirs` | `Voice.theirs.text` | `54% .030 252` | `#627080` | `68% .030 252` | `#8b9aab` | Cool text, indented 10 pt, its origin label above |
 | `--theirs-line` | `Voice.theirs.rule` | `79.7% .019 251` | `#b4bec9` | `45% .020 251` | `#4d5660` | A 1 pt dashed rule (dash 2, gap 2); an agent's flag is a 1.5 pt ring in `Voice.theirs.text` |
@@ -83,7 +83,7 @@ cluster names in the constellation.
 |---|---|---|---|---|---|---|
 | `Typeface.screenTitle` | 30 | 30 | bold | bold | largeTitle | "Needs you" (Pocket only) |
 | `Typeface.figure` | 22 | 22 | semibold | semibold | title | The one big number in a pane (Desk only) |
-| `Typeface.ask` | 15 | 19 | semibold | semibold | title3 | A decision's question; balanced wrap |
+| `Typeface.ask` | 18 | 21 | medium | medium | title3 | A decision's question (editorial serif); balanced wrap |
 | `Typeface.objectTitle` | 17 | 17 | semibold | semibold | title2 | Run and item titles (Desk only) |
 | `Typeface.roomTitle` | 14 | 14 | semibold | semibold | headline | The toolbar title, a host name (Desk only) |
 | `Typeface.body` | 13 | 15 | regular | regular | body | Rows, text |
@@ -115,7 +115,7 @@ cluster names in the constellation.
 | `Size.pocketButton` | 48 | A Pocket button |
 | `Size.pocketDock` | 50 | Pocket's dock |
 | `Size.touchTarget` | 44 | The smallest touch target |
-| `Size.measure` | 440 | The widest line of reading text, about 70 characters |
+| `Size.measure` | 480 | The widest line of reading text with generous plate margins |
 
 - Nested shapes are concentric: use `ConcentricRectangle` or
   `.rect(corners: .concentric)` inside a container shape, not a second literal.

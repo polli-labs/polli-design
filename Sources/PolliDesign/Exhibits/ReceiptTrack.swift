@@ -109,9 +109,10 @@ public struct MetricDelta: Hashable, Sendable {
   }
 }
 
-/// Receipts for a change: a row per measurement, the before bar above the
-/// after bar on one scale, the numbers in tabular figures so rows align. A
-/// value of zero draws no bar; the empty track is the statement.
+/// Receipts for a change: a row per measurement, stepped precision bars
+/// (before above after on one scale), and tabular monospace figures so
+/// columns align. A value of zero lights no segments; the empty grid is
+/// the statement.
 @available(macOS 26, *)
 public struct ReceiptTrack: View {
   var deltas: [MetricDelta]
@@ -126,54 +127,81 @@ public struct ReceiptTrack: View {
     return min(max((CGFloat(min(fraction, 1)) * width).rounded(), barHeight), width)
   }
 
+  /// Number of lit cells out of `count` for a stepped meter. Any positive
+  /// fraction lights at least one cell so a sharp drop stays legible.
+  nonisolated public static func litSegments(_ fraction: Double, of count: Int = 24) -> Int {
+    guard fraction > 0, count > 0 else { return 0 }
+    return min(max(Int((min(fraction, 1) * Double(count)).rounded()), 1), count)
+  }
+
   nonisolated static let barHeight = Space.xxs
+  nonisolated private static let segmentCount = 24
+  nonisolated private static let segmentHeight: CGFloat = 6
 
   public var body: some View {
     Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: Space.xs, verticalSpacing: 0) {
       ForEach(Array(deltas.enumerated()), id: \.offset) { index, delta in
         GridRow {
           Text(delta.label)
+            .typeface(.meta)
             .foregroundStyle(Palette.inkSecondary)
             .frame(maxWidth: .infinity, alignment: .leading)
           Text(delta.beforeText)
+            .typeface(.mono)
             .foregroundStyle(Palette.inkSecondary)
             .gridColumnAlignment(.trailing)
-          Text("→").foregroundStyle(Palette.inkTertiary)
+          Text("→")
+            .typeface(.mono)
+            .foregroundStyle(Palette.inkTertiary)
           Text(delta.afterText)
-            .fontWeight(.medium)
+            .typeface(.mono.weight(.medium))
             .foregroundStyle(Palette.ink)
             .gridColumnAlignment(.trailing)
+          if let changeText = delta.changeText {
+            Text(changeText)
+              .typeface(.mono.weight(.medium))
+              .foregroundStyle(Palette.accent)
+              .gridColumnAlignment(.trailing)
+          }
         }
-        .typeface(.meta)
         .monospacedDigit()
         .lineLimit(1)
-        .padding(.top, index == 0 ? 0 : Space.s)
+        .padding(.top, index == 0 ? 0 : Space.m)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(delta.spoken)
         GridRow {
-          VStack(spacing: Self.barHeight / 2) {
-            bar(delta.fractions.before, Palette.inkTertiary)
-            bar(delta.fractions.after, Palette.ink)
+          VStack(spacing: 3) {
+            steppedBar(delta.fractions.before, color: Palette.inkTertiary)
+            steppedBar(delta.fractions.after, color: Palette.accent)
           }
-          .gridCellColumns(4)
-          .padding(.top, Space.xxs)
+          .gridCellColumns(delta.changeText == nil ? 4 : 5)
+          .padding(.top, Space.xs)
           .accessibilityHidden(true)
         }
       }
     }
   }
 
-  private func bar(_ fraction: Double, _ color: Color) -> some View {
-    Capsule()
-      .fill(Palette.hairline)
-      .frame(height: Self.barHeight)
-      .overlay(alignment: .leading) {
-        GeometryReader { geometry in
-          Capsule()
-            .fill(color)
-            .frame(width: Self.barWidth(fraction, in: geometry.size.width))
-            .animation(Motion.fold(reduced: reduced), value: fraction)
-        }
+  private func steppedBar(_ fraction: Double, color: Color) -> some View {
+    let lit = Self.litSegments(fraction, of: Self.segmentCount)
+    return Canvas { ctx, size in
+      let count = Self.segmentCount
+      let gap: CGFloat = 2
+      let cellWidth = max((size.width - gap * CGFloat(count - 1)) / CGFloat(count), 1)
+      for i in 0..<count {
+        let rect = CGRect(
+          x: CGFloat(i) * (cellWidth + gap),
+          y: 0,
+          width: cellWidth,
+          height: size.height
+        )
+        ctx.fill(
+          Path(roundedRect: rect, cornerRadius: 1),
+          with: .color(i < lit ? color : Palette.hairline)
+        )
       }
+    }
+    .frame(height: Self.segmentHeight)
+    .animation(Motion.fold(reduced: reduced), value: lit)
   }
 }
