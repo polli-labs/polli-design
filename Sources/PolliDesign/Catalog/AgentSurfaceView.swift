@@ -58,7 +58,8 @@ public struct AgentSurfaceView: View {
       VStack(alignment: .leading, spacing: Space.s) {
         Hairline()
         ProvenanceLine(
-          origin: provenance.origin, voice: provenance.voice, proof: provenance.proof
+          origin: provenance.origin, voice: provenance.voice, raised: provenance.raised,
+          proof: provenance.proof
         ) {
           provenance.line(now: $0)
         }
@@ -120,55 +121,67 @@ public struct AgentSurfaceView: View {
 // MARK: - Exhibit parts
 
 /// A modernist status marker and two lines: what was probed and the check,
-/// a tabular monospace reading at the trailing edge, and a stepped receipt
-/// when it measured a change. Secondary observation timestamps live in the
-/// hover tooltip rather than stacking inline.
+/// a tabular monospace reading and quiet live age at the trailing edge, and a
+/// stepped receipt when it measured a change.
 @available(macOS 26, *)
 struct LiveProbeView: View {
   var probe: AgentSurface.LiveProbe
 
   var body: some View {
-    let tooltip = Self.footnote(probe, now: .now)
-    VStack(alignment: .leading, spacing: Space.s) {
-      HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-        statusMark
-          .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
-        VStack(alignment: .leading, spacing: 2) {
-          Text(verbatim: probe.subject).typeface(.rowTitle).foregroundStyle(Palette.ink)
-          Text(verbatim: probe.check).typeface(.meta).foregroundStyle(Palette.inkSecondary)
+    TimelineView(.periodic(from: .now, by: 60)) { context in
+      let tooltip = Self.footnote(probe, now: context.date)
+      let meta = [
+        probe.observed.map { Age.text(since: $0, now: context.date) },
+        probe.proof,
+      ].compactMap { $0 }.joined(separator: " · ")
+      VStack(alignment: .leading, spacing: Space.s) {
+        HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+          statusMark
+            .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
+          VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: probe.subject).typeface(.rowTitle).foregroundStyle(Palette.ink)
+            Text(verbatim: probe.check).typeface(.meta).foregroundStyle(Palette.inkSecondary)
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
+          if probe.reading != nil || !meta.isEmpty {
+            VStack(alignment: .trailing, spacing: 2) {
+              if let reading = probe.reading {
+                Text(verbatim: reading)
+                  .typeface(.mono)
+                  .monospacedDigit()
+                  .fontWeight(probe.state == .failed ? .medium : nil)
+                  .foregroundStyle(probe.state == .failed ? Palette.ink : Palette.inkSecondary)
+                  .multilineTextAlignment(.trailing)
+                  .lineLimit(2)
+                  .fixedSize(horizontal: false, vertical: true)
+              }
+              if !meta.isEmpty {
+                Text(verbatim: meta)
+                  .typeface(.mono)
+                  .monospacedDigit()
+                  .foregroundStyle(Palette.inkTertiary)
+                  .lineLimit(1)
+                  .truncationMode(.middle)
+              }
+            }
+          }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        if let reading = probe.reading {
-          Text(verbatim: reading)
-            .typeface(.mono)
-            .monospacedDigit()
-            .fontWeight(probe.state == .failed ? .medium : nil)
-            .foregroundStyle(probe.state == .failed ? Palette.accent : Palette.inkSecondary)
-            .multilineTextAlignment(.trailing)
-            .lineLimit(2)
-            .fixedSize(horizontal: false, vertical: true)
+        if let metric = probe.metric {
+          ReceiptTrack([metric])
         }
       }
-      if let metric = probe.metric {
-        ReceiptTrack([metric])
-      }
+      // A probe that couldn't run dims, as an asleep host does.
+      .opacity(probe.state == .unavailable ? 0.45 : 1)
+      .help(tooltip)
+      .accessibilityElement(children: .combine)
+      .accessibilityValue(probe.state.rawValue)
+      .accessibilityHint(tooltip)
     }
-    // A probe that couldn't run dims, as an asleep host does.
-    .opacity(probe.state == .unavailable ? 0.45 : 1)
-    .help(tooltip)
-    .accessibilityElement(children: .combine)
-    .accessibilityValue(probe.state.rawValue)
-    .accessibilityHint(tooltip)
   }
 
   private var statusMark: some View {
-    let filled = probe.state != .unavailable
-    let color: Color =
-      switch probe.state {
-      case .ok: Palette.ink
-      case .failed: Palette.accent
-      case .unavailable: Palette.inkTertiary
-      }
+    let filled = probe.state == .ok
+    let color = probe.state == .unavailable ? Palette.inkTertiary : Palette.ink
     return Rectangle()
       .strokeBorder(color, lineWidth: filled ? 0 : 1.5)
       .background(Rectangle().fill(filled ? color : .clear))
@@ -246,7 +259,7 @@ struct HostMatrixView: View {
               .typeface(.mono)
               .monospacedDigit()
               .fontWeight(odd ? .medium : nil)
-              .foregroundStyle(odd ? Palette.accent : Palette.inkSecondary)
+              .foregroundStyle(odd ? Palette.ink : Palette.inkSecondary)
               .padding(.horizontal, odd ? Space.xxs : 0)
               .background(
                 odd ? Palette.fill : .clear,
@@ -383,7 +396,7 @@ struct MultiChecklistView: View {
   }
 }
 
-/// A pickable row: crisp hairline framing, geometric mark, label, vermilion
+/// A pickable row: crisp hairline framing, geometric mark, label, quiet
 /// recommendation tag, and detail line.
 @available(macOS 26, *)
 private struct OptionRow<Mark: View>: View {
@@ -401,9 +414,9 @@ private struct OptionRow<Mark: View>: View {
         HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
           Text(verbatim: option.label).typeface(.rowTitle).foregroundStyle(Palette.ink)
           if recommended {
-            Text(verbatim: "RECOMMENDED")
-              .typeface(.mono)
-              .foregroundStyle(Palette.accent)
+            Text(verbatim: "Recommended")
+              .typeface(.meta)
+              .foregroundStyle(Palette.inkSecondary)
           }
         }
         if let detail = option.detail {

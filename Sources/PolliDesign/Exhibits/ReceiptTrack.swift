@@ -159,8 +159,8 @@ public struct ReceiptTrack: View {
             .gridColumnAlignment(.trailing)
           if let changeText = delta.changeText {
             Text(changeText)
-              .typeface(.mono.weight(.medium))
-              .foregroundStyle(Palette.accent)
+              .typeface(.mono)
+              .foregroundStyle(Palette.ink)
               .gridColumnAlignment(.trailing)
           }
         }

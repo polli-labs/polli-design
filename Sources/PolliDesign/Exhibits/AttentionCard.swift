@@ -86,7 +86,8 @@ public struct AttentionCard<Exhibit: View>: View {
       VStack(alignment: .leading, spacing: Space.s) {
         Hairline()
         ProvenanceLine(
-          origin: provenance.origin, voice: provenance.voice, proof: provenance.proof
+          origin: provenance.origin, voice: provenance.voice, raised: provenance.raised,
+          proof: provenance.proof
         ) {
           provenance.line(now: $0)
         }
@@ -160,12 +161,13 @@ struct ActionRow: View {
   }
 }
 
-/// A decision's quiet footer: voice marker and origin on the left, proof id
-/// right-aligned in mono; timestamp kept in tooltip rather than stacked inline.
+/// A decision's quiet footer: voice marker, origin, live relative age when
+/// raised, and proof id right-aligned in mono.
 @available(macOS 26, *)
 struct ProvenanceLine: View {
   var origin: String
   var voice: Voice
+  var raised: Date?
   var proof: String?
   /// "Dream · 4 min ago" at a given now, surfaced in tooltip and accessibility.
   var line: (Date) -> String
@@ -178,6 +180,15 @@ struct ProvenanceLine: View {
         Text(verbatim: origin)
           .typeface(.meta)
           .foregroundStyle(Palette.inkSecondary)
+        if let raised {
+          Text(verbatim: "·")
+            .typeface(.meta)
+            .foregroundStyle(Palette.inkTertiary)
+          Text(verbatim: Age.text(since: raised, now: context.date))
+            .typeface(.mono)
+            .monospacedDigit()
+            .foregroundStyle(Palette.inkTertiary)
+        }
         Spacer(minLength: Space.s)
         if let proof {
           Text(verbatim: proof)

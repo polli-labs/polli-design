@@ -39,10 +39,12 @@ ReceiptTrack([
 - The text is the same in every locale, so a column of receipts aligns and
   a receipt pasted into an issue matches the screen.
 - Both stepped bars of a row share one 24-cell scale, the longer filling the
-  track and the after bar drawn in vermilion `accent` with right-aligned mono
-  `changeText`; rows do not share a scale with each other.
+  track and the after bar drawn in vermilion `accent`, with right-aligned
+  tabular mono `changeText` in neutral `ink`; rows do not share a scale with
+  each other.
 - A value of zero lights no cells, and the empty track is the statement. A
-  value above zero never rounds away: it keeps at least one lit cell (`barWidth`).
+  value above zero never rounds away: it keeps at least one lit cell
+  (`litSegments`; `barWidth` remains available for continuous tracks).
 - A value that wasn't measured gets no row. Don't pass zero for it; the
   FlightRecorder rule (absent, never zero) holds here too.
 
@@ -104,8 +106,8 @@ AttentionCard(
 Top to bottom, separated by `1 px` hairlines inside `Space.l` (24 pt) plate
 padding: the exhibit directly on `surface`, the ask in serif `Typeface.ask`,
 the actions, and one quiet footer line: a ring for an agent or a dot for a
-person, who asked, and a proof id in mono (with `raised` kept in a hover
-tooltip and accessibility metadata instead of printed inline).
+person, who asked, the live relative age (`Age`) in quiet tabular mono when
+`raised` is set, and a proof id right-aligned in mono.
 
 - **The exhibit comes first** and is given the index of the action under
   the pointer, so it can draw what that action would leave. On Pocket there
@@ -118,7 +120,7 @@ tooltip and accessibility metadata instead of printed inline).
   rest. They sit in one row where the labels fit and stack full-width
   where they don't.
 - The card is a box-free `surface` plate with a 1 px hairline border, radius
-  `Radius.m` on Desk and `Radius.l` on Pocket, no shadow and no nested inner
+  `Radius.s` on Desk and `Radius.m` on Pocket, no shadow and no nested inner
   box around the exhibit.
 
 ## Seeing them
