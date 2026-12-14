@@ -122,7 +122,7 @@ public struct AgentSurfaceView: View {
 
 /// A modernist status marker and two lines: what was probed and the check,
 /// a tabular monospace reading and quiet live age at the trailing edge, and a
-/// stepped receipt when it measured a change.
+/// continuous receipt when it measured a change.
 @available(macOS 26, *)
 struct LiveProbeView: View {
   var probe: AgentSurface.LiveProbe
@@ -329,7 +329,8 @@ struct ChoiceGroupView: View {
   var body: some View {
     VStack(alignment: .leading, spacing: Space.xs) {
       if let label = group.label { SectionLabel(label) }
-      ForEach(group.options, id: \.value) { option in
+      ForEach(Array(group.options.enumerated()), id: \.element.value) { index, option in
+        if index > 0 { Hairline() }
         let picked = selection == option.value
         Button {
           selection = option.value
@@ -364,7 +365,8 @@ struct MultiChecklistView: View {
           .foregroundStyle(Palette.inkSecondary)
           .contentTransition(.numericText())
       }
-      ForEach(list.items, id: \.value) { item in
+      ForEach(Array(list.items.enumerated()), id: \.element.value) { index, item in
+        if index > 0 { Hairline() }
         let on = picked.contains(item.value)
         Button {
           // Keep the document's order, whatever order they're ticked in.
@@ -372,10 +374,10 @@ struct MultiChecklistView: View {
           picked = list.items.map(\.value).filter(next.contains)
         } label: {
           OptionRow(option: item, recommended: false, picked: on) {
-            RoundedRectangle(cornerRadius: 2, style: .continuous)
+            RoundedRectangle(cornerRadius: Radius.xs, style: .continuous)
               .strokeBorder(on ? Palette.accent : Palette.inkTertiary, lineWidth: on ? 0 : 1.5)
               .background(
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
+                RoundedRectangle(cornerRadius: Radius.xs, style: .continuous)
                   .fill(on ? Palette.accent : .clear)
               )
               .overlay {
@@ -396,7 +398,7 @@ struct MultiChecklistView: View {
   }
 }
 
-/// A pickable row: crisp hairline framing, geometric mark, label, quiet
+/// A pickable row: geometric mark, label, quiet
 /// recommendation tag, and detail line.
 @available(macOS 26, *)
 private struct OptionRow<Mark: View>: View {
@@ -404,10 +406,9 @@ private struct OptionRow<Mark: View>: View {
   var recommended: Bool
   var picked: Bool
   @ViewBuilder var mark: Mark
-  @Environment(\.displayScale) private var scale
 
   var body: some View {
-    let shape = RoundedRectangle(cornerRadius: Radius.s, style: .continuous)
+    let shape = RoundedRectangle(cornerRadius: Radius.m, style: .continuous)
     HStack(alignment: .firstTextBaseline, spacing: Space.s) {
       mark.alignmentGuide(.firstTextBaseline) { $0[.bottom] }
       VStack(alignment: .leading, spacing: 2) {
@@ -433,9 +434,6 @@ private struct OptionRow<Mark: View>: View {
     .padding(.vertical, Space.s)
     .frame(minHeight: Size.touchTarget)
     .background(picked ? Palette.fill : .clear, in: shape)
-    .overlay(
-      shape.strokeBorder(picked ? Palette.ink : Palette.hairline, lineWidth: 1 / scale)
-    )
     .contentShape(shape)
   }
 }

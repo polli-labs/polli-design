@@ -12,7 +12,7 @@ exhibit.
 
 | Part | Draws | Use it for |
 |---|---|---|
-| `ReceiptTrack` of `MetricDelta` | A row per measurement: `81.9 MB → 0 B` over 24-cell stepped before and after precision bars | What a fix, a release or a run changed |
+| `ReceiptTrack` of `MetricDelta` | A row per measurement: `81.9 MB → 0 B` over a before bar and an after bar | What a fix, a release or a run changed |
 | `SeamBar` | One strip of a whole, its first segment read as a percent, a tick where it stood before | Grain's voice purity, Comb's health coverage, Recall's corpus coverage |
 | `BeforeAfterFrame` | Two states of one thing, split or switched | A text, config or UI change |
 | `AttentionCard` | The exhibit, one ask, up to three actions, who asked | Any decision a person is asked to make |
@@ -38,13 +38,10 @@ ReceiptTrack([
 
 - The text is the same in every locale, so a column of receipts aligns and
   a receipt pasted into an issue matches the screen.
-- Both stepped bars of a row share one 24-cell scale, the longer filling the
-  track and the after bar drawn in vermilion `accent`, with right-aligned
-  tabular mono `changeText` in neutral `ink`; rows do not share a scale with
-  each other.
-- A value of zero lights no cells, and the empty track is the statement. A
-  value above zero never rounds away: it keeps at least one lit cell
-  (`litSegments`; `barWidth` remains available for continuous tracks).
+- Both bars of a row share one scale, the longer being full width; rows do
+  not share a scale with each other.
+- A value of zero draws no bar, and the empty track is the statement. A
+  value above zero never rounds away: it keeps a dot (`barWidth`).
 - A value that wasn't measured gets no row. Don't pass zero for it; the
   FlightRecorder rule (absent, never zero) holds here too.
 
@@ -120,7 +117,7 @@ person, who asked, the live relative age (`Age`) in quiet tabular mono when
   rest. They sit in one row where the labels fit and stack full-width
   where they don't.
 - The card is a box-free `surface` plate with a 1 px hairline border, radius
-  `Radius.s` on Desk and `Radius.m` on Pocket, no shadow and no nested inner
+  `Radius.l` on Desk and `Radius.xl` on Pocket, no shadow and no nested inner
   box around the exhibit.
 
 ## Seeing them

@@ -104,9 +104,9 @@ struct CardChrome: ViewModifier {
   @Environment(\.displayScale) private var scale
 
   #if os(macOS)
-    nonisolated static var radius: CGFloat { Radius.s }
+    nonisolated static var radius: CGFloat { Radius.l }
   #else
-    nonisolated static var radius: CGFloat { Radius.m }
+    nonisolated static var radius: CGFloat { Radius.xl }
   #endif
 
   func body(content: Content) -> some View {

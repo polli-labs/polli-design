@@ -76,12 +76,12 @@ them unchanged; that hasn't been run against A2UI's own validator yet.
 | Component | Draws | Properties |
 |---|---|---|
 | `Decision` | The plate: box-free exhibit, serif ask, hairlined inputs, action bar, quiet footer with live age (`Age`) and proof | `ask`; `exhibit` and `children`, ids; `origin`; `voice` (`theirs` or `yours`, default `theirs`); `raised`, ISO 8601; `proof` |
-| `LiveProbe` | One check of one thing: a solid square when it passed, a hollow square when it failed, the row dimmed when it couldn't run; the reading, quiet live age (`Age`) when `observed` is set, and a stepped receipt | `subject`; `check`; `state` (`ok`, `failed`, `unavailable`); `reading`; `metric` (`label`, `before`, `after`, `unit`: `bytes`, `seconds`, `count` or `percent`); `observed`; `proof` |
+| `LiveProbe` | One check of one thing: a solid square when it passed, a hollow square when it failed, the row dimmed when it couldn't run; the reading, quiet live age (`Age`) when `observed` is set, and a continuous receipt | `subject`; `check`; `state` (`ok`, `failed`, `unavailable`); `reading`; `metric` (`label`, `before`, `after`, `unit`: `bytes`, `seconds`, `count` or `percent`); `observed`; `proof` |
 | `MoveDiff` | Text leaving one place for another: struck where it was, washed where it lands, in a `BeforeAfterFrame` | `from`; `to`; `lines`; `becomes`, when what lands differs |
 | `HostMatrix` | Hosts down, facts across; a cell that isn't what most hosts show is set in ink on `fill`, an asleep host's row dims | `columns`; `rows`, each `host`, `cells` (a string or null per column), `asleep` |
 | `HighlightedText` | A passage in its voices: a person's in ink, an agent's or a paste's cool with a dashed underline, an open seam on amber | `source`; `spans`, each `text` and `voice` (`yours`, `theirs`, `open`) |
-| `ChoiceGroup` | Pick one: hairlined option rows, picked row on `fill`, quiet `Recommended` tag | `label`; `options`, each `value`, `label`, `detail`; `value`, a binding; `recommended`, an option's value |
-| `MultiChecklist` | Pick any: a row per item with a box, and how many are picked | `label`; `items`, each `value`, `label`, `detail`; `value`, a binding |
+| `ChoiceGroup` | Pick one: hairlines between option rows, picked row on `fill`, quiet `Recommended` tag | `label`; `options`, each `value`, `label`, `detail`; `value`, a binding; `recommended`, an option's value |
+| `MultiChecklist` | Pick any: hairlines between rows, a checkbox per item, and how many are picked | `label`; `items`, each `value`, `label`, `detail`; `value`, a binding |
 | `InlineNote` | A field behind the warm solid rule: what the person types is theirs | `label`, the field's prompt; `value`, a binding |
 | `ActionBar` | One to three buttons; the first is the primary | `actions`, each `label`, `action` (`{"event": {"name", "context"}}`), `requires` |
 

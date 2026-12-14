@@ -1,7 +1,6 @@
 // Colour. Each colour is a light and a dark sRGB value, derived from the
-// Atelier Day cotton-rag paper / Night obsidian + vermilion palette in
-// docs/tokens.md; the tests resolve every one in both appearances against
-// that table. Amber is reserved exclusively for open authorship seams.
+// OKLCH in docs/tokens.md; the tests resolve every one in both appearances
+// against that table. Nothing in the system is red.
 
 import SwiftUI
 
@@ -11,29 +10,29 @@ import SwiftUI
   import UIKit
 #endif
 
-/// The neutral ground, ink and the one vermilion accent.
+/// The neutral ground, ink and the one accent.
 @available(macOS 26, *)
 public enum Palette {
-  /// Detail panes, the inspector, Pocket's page (Day: cotton-rag paper; Night: true obsidian).
-  public static let ground = Color(light: 0xF2EFE9, dark: 0x0A0A0B)
-  /// Window content, architectural plates and cards.
-  public static let surface = Color(light: 0xF8F6F1, dark: 0x141416)
+  /// Detail panes, the inspector, Pocket's page.
+  public static let ground = Color(light: 0xF7F3EA, dark: 0x191814)
+  /// Window content, cards.
+  public static let surface = Color(light: 0xFCFAF4, dark: 0x201F1A)
   /// Desk's rail tint, under the system sidebar material.
-  public static let rail = Color(light: 0xEAE6DD, dark: 0x111113)
-  /// A selected row, chips, tonal surfaces.
-  public static let fill = Color(light: 0xEBE7DE, dark: 0x1C1B1E)
-  /// Every divider and plate edge; unlit dots and meter ticks.
-  public static let hairline = Color(light: 0xDED9CE, dark: 0x232220)
-  /// Text, lit dots, active run bars, gauges (Day: deep carbon ink; Night: warm off-white).
-  public static let ink = Color(light: 0x18181A, dark: 0xEFECE5)
+  public static let rail = Color(light: 0xEEE8DA, dark: 0x14130F)
+  /// A selected row, chips, secondary buttons.
+  public static let fill = Color(light: 0xE7E0CF, dark: 0x2E2C24)
+  /// Every divider and card edge; unlit dots.
+  public static let hairline = Color(light: 0xE1DACB, dark: 0x34322A)
+  /// Text, lit dots, active run bars, gauges.
+  public static let ink = Color(light: 0x1D1B16, dark: 0xEBE7DC)
   /// Metadata, captions.
-  public static let inkSecondary = Color(light: 0x58554F, dark: 0x9E998F)
-  /// Cluster labels, unread outlines, quiet gutters. Never body text.
-  public static let inkTertiary = Color(light: 0x8C877D, dark: 0x66625B)
-  /// The primary action, the needs-you count, high-conviction markers (Atelier vermilion).
-  public static let accent = Color(light: 0xBF3F2A, dark: 0xE05842)
+  public static let inkSecondary = Color(light: 0x716B5E, dark: 0x9C9687)
+  /// Cluster labels, unread outlines. Never body text.
+  public static let inkTertiary = Color(light: 0xA49E91, dark: 0x686357)
+  /// The primary action, the needs-you count, the Trust ring.
+  public static let accent = Color(light: 0x2D5F3B, dark: 0x93C59F)
   /// Text on `accent`.
-  public static let onAccent = Color(light: 0xF8F6F1, dark: 0x0A0A0B)
+  public static let onAccent = Color(light: 0xFCFAF4, dark: 0x101911)
 }
 
 /// Who set a piece of text or a mark, in Grain's three states. A warm solid
