@@ -75,6 +75,8 @@ tools/docs-fresh --since origin/main
 ```
 
 `POLLI_DESIGN_SPECIMEN=<dir> swift test --filter specimen` writes a light
-and a dark PNG of every token and part, for review.
+and a dark PNG of every token and part, for review. The decision cards use
+24 pt padding and hairlines between groups; `--filter catalogSpecimen` renders
+the four catalog examples in both appearances.
 
 [AGENTS.md](AGENTS.md) has the rules for changing it.

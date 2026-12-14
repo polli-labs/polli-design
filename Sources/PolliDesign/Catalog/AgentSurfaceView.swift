@@ -38,21 +38,31 @@ public struct AgentSurfaceView: View {
     let decision = surface.decision
     let provenance = AttentionCard<EmptyView>.Provenance(
       decision.origin, voice: decision.voice, raised: decision.raised, proof: decision.proof)
-    VStack(alignment: .leading, spacing: Space.s) {
+    VStack(alignment: .leading, spacing: Space.l) {
       VStack(alignment: .leading, spacing: Space.m) {
-        ForEach(decision.exhibit, id: \.self) { id in part(id) }
+        ForEach(Array(decision.exhibit.enumerated()), id: \.element) { index, id in
+          if index > 0 { Hairline() }
+          part(id)
+        }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(Space.s)
-      .background(Palette.ground, in: RoundedRectangle(cornerRadius: Radius.m, style: .continuous))
-      Text(verbatim: decision.ask)
-        .typeface(.ask)
-        .foregroundStyle(Palette.ink)
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityAddTraits(.isHeader)
-      ForEach(decision.children, id: \.self) { id in part(id) }
-      ProvenanceLine(voice: provenance.voice, proof: provenance.proof) {
-        provenance.line(now: $0)
+      Hairline()
+      VStack(alignment: .leading, spacing: Space.m) {
+        Text(verbatim: decision.ask)
+          .typeface(.ask)
+          .foregroundStyle(Palette.ink)
+          .fixedSize(horizontal: false, vertical: true)
+          .accessibilityAddTraits(.isHeader)
+        ForEach(decision.children, id: \.self) { id in part(id) }
+      }
+      VStack(alignment: .leading, spacing: Space.s) {
+        Hairline()
+        ProvenanceLine(
+          origin: provenance.origin, voice: provenance.voice, raised: provenance.raised,
+          proof: provenance.proof
+        ) {
+          provenance.line(now: $0)
+        }
       }
     }
     .modifier(CardChrome())
@@ -110,52 +120,72 @@ public struct AgentSurfaceView: View {
 
 // MARK: - Exhibit parts
 
-/// A dot and two lines: what was probed and the check, the reading at the
-/// trailing edge, a receipt when it measured a change, and when.
+/// A modernist status marker and two lines: what was probed and the check,
+/// a tabular monospace reading and quiet live age at the trailing edge, and a
+/// continuous receipt when it measured a change.
 @available(macOS 26, *)
 struct LiveProbeView: View {
   var probe: AgentSurface.LiveProbe
 
   var body: some View {
-    VStack(alignment: .leading, spacing: Space.xs) {
-      HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
-        Ring(
-          filled: probe.state == .ok,
-          color: probe.state == .unavailable ? Palette.inkSecondary : Palette.ink
-        )
-        .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
-        VStack(alignment: .leading, spacing: 0) {
-          Text(verbatim: probe.subject).typeface(.rowTitle).foregroundStyle(Palette.ink)
-          Text(verbatim: probe.check).typeface(.meta).foregroundStyle(Palette.inkSecondary)
+    TimelineView(.periodic(from: .now, by: 60)) { context in
+      let tooltip = Self.footnote(probe, now: context.date)
+      let meta = [
+        probe.observed.map { Age.text(since: $0, now: context.date) },
+        probe.proof,
+      ].compactMap { $0 }.joined(separator: " · ")
+      VStack(alignment: .leading, spacing: Space.s) {
+        HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+          statusMark
+            .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
+          VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: probe.subject).typeface(.rowTitle).foregroundStyle(Palette.ink)
+            Text(verbatim: probe.check).typeface(.meta).foregroundStyle(Palette.inkSecondary)
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
+          if probe.reading != nil || !meta.isEmpty {
+            VStack(alignment: .trailing, spacing: 2) {
+              if let reading = probe.reading {
+                Text(verbatim: reading)
+                  .typeface(.mono)
+                  .monospacedDigit()
+                  .fontWeight(probe.state == .failed ? .medium : nil)
+                  .foregroundStyle(probe.state == .failed ? Palette.ink : Palette.inkSecondary)
+                  .multilineTextAlignment(.trailing)
+                  .lineLimit(2)
+                  .fixedSize(horizontal: false, vertical: true)
+              }
+              if !meta.isEmpty {
+                Text(verbatim: meta)
+                  .typeface(.mono)
+                  .monospacedDigit()
+                  .foregroundStyle(Palette.inkTertiary)
+                  .lineLimit(1)
+                  .truncationMode(.middle)
+              }
+            }
+          }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        if let reading = probe.reading {
-          Text(verbatim: reading)
-            .typeface(.meta)
-            .monospacedDigit()
-            .fontWeight(probe.state == .failed ? .medium : nil)
-            .foregroundStyle(probe.state == .failed ? Palette.ink : Palette.inkSecondary)
-            .multilineTextAlignment(.trailing)
-            .lineLimit(2)
+        if let metric = probe.metric {
+          ReceiptTrack([metric])
         }
       }
-      if let metric = probe.metric {
-        ReceiptTrack([metric])
-      }
-      if probe.observed != nil || probe.proof != nil {
-        TimelineView(.periodic(from: .now, by: 30)) { context in
-          Text(verbatim: Self.footnote(probe, now: context.date))
-            .typeface(.meta)
-            .foregroundStyle(Palette.inkSecondary)
-            .lineLimit(1)
-            .truncationMode(.middle)
-        }
-      }
+      // A probe that couldn't run dims, as an asleep host does.
+      .opacity(probe.state == .unavailable ? 0.45 : 1)
+      .help(tooltip)
+      .accessibilityElement(children: .combine)
+      .accessibilityValue(probe.state.rawValue)
+      .accessibilityHint(tooltip)
     }
-    // A probe that couldn't run dims, as an asleep host does.
-    .opacity(probe.state == .unavailable ? 0.4 : 1)
-    .accessibilityElement(children: .combine)
-    .accessibilityValue(probe.state.rawValue)
+  }
+
+  private var statusMark: some View {
+    let filled = probe.state == .ok
+    let color = probe.state == .unavailable ? Palette.inkTertiary : Palette.ink
+    return Rectangle()
+      .strokeBorder(color, lineWidth: filled ? 0 : 1.5)
+      .background(Rectangle().fill(filled ? color : .clear))
+      .frame(width: 7, height: 7)
   }
 
   /// "Observed 4 min ago · PL-1395"
@@ -210,7 +240,7 @@ struct HostMatrixView: View {
   private var grid: some View {
     let differs = matrix.differs
     return Grid(
-      alignment: .leadingFirstTextBaseline, horizontalSpacing: Space.s, verticalSpacing: Space.xs
+      alignment: .leadingFirstTextBaseline, horizontalSpacing: Space.m, verticalSpacing: Space.xs
     ) {
       GridRow {
         Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
@@ -218,13 +248,15 @@ struct HostMatrixView: View {
           SectionLabel(column)
         }
       }
+      Hairline()
+        .gridCellUnsizedAxes(.horizontal)
       ForEach(Array(matrix.rows.enumerated()), id: \.offset) { r, row in
         GridRow {
           Text(verbatim: row.host).typeface(.rowTitle).foregroundStyle(Palette.ink)
           ForEach(Array(row.cells.enumerated()), id: \.offset) { c, cell in
             let odd = differs[r][c]
             Text(verbatim: cell ?? "–")
-              .typeface(.meta)
+              .typeface(.mono)
               .monospacedDigit()
               .fontWeight(odd ? .medium : nil)
               .foregroundStyle(odd ? Palette.ink : Palette.inkSecondary)
@@ -295,9 +327,10 @@ struct ChoiceGroupView: View {
   @Binding var selection: String?
 
   var body: some View {
-    VStack(alignment: .leading, spacing: Space.xxs) {
+    VStack(alignment: .leading, spacing: Space.xs) {
       if let label = group.label { SectionLabel(label) }
-      ForEach(group.options, id: \.value) { option in
+      ForEach(Array(group.options.enumerated()), id: \.element.value) { index, option in
+        if index > 0 { Hairline() }
         let picked = selection == option.value
         Button {
           selection = option.value
@@ -305,7 +338,7 @@ struct ChoiceGroupView: View {
           OptionRow(option: option, recommended: group.recommended == option.value, picked: picked)
           {
             Ring(
-              filled: picked, color: picked ? Palette.ink : Palette.inkSecondary, size: Space.s)
+              filled: picked, color: picked ? Palette.accent : Palette.inkTertiary, size: Space.s)
           }
         }
         .buttonStyle(Pressable(row: true))
@@ -322,17 +355,18 @@ struct MultiChecklistView: View {
   @Binding var picked: [String]
 
   var body: some View {
-    VStack(alignment: .leading, spacing: Space.xxs) {
+    VStack(alignment: .leading, spacing: Space.xs) {
       HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
         if let label = list.label { SectionLabel(label) }
         Spacer(minLength: Space.xs)
         Text(verbatim: "\(picked.count) of \(list.items.count)")
-          .typeface(.meta)
+          .typeface(.mono)
           .monospacedDigit()
           .foregroundStyle(Palette.inkSecondary)
           .contentTransition(.numericText())
       }
-      ForEach(list.items, id: \.value) { item in
+      ForEach(Array(list.items.enumerated()), id: \.element.value) { index, item in
+        if index > 0 { Hairline() }
         let on = picked.contains(item.value)
         Button {
           // Keep the document's order, whatever order they're ticked in.
@@ -341,17 +375,17 @@ struct MultiChecklistView: View {
         } label: {
           OptionRow(option: item, recommended: false, picked: on) {
             RoundedRectangle(cornerRadius: Radius.xs, style: .continuous)
-              .strokeBorder(on ? Palette.ink : Palette.inkSecondary, lineWidth: on ? 0 : 1.5)
+              .strokeBorder(on ? Palette.accent : Palette.inkTertiary, lineWidth: on ? 0 : 1.5)
               .background(
                 RoundedRectangle(cornerRadius: Radius.xs, style: .continuous)
-                  .fill(on ? Palette.ink : .clear)
+                  .fill(on ? Palette.accent : .clear)
               )
               .overlay {
                 if on {
                   Image(systemName: "checkmark")
                     .typeface(.caption)
                     .imageScale(.small)
-                    .foregroundStyle(Palette.surface)
+                    .foregroundStyle(Palette.onAccent)
                 }
               }
               .frame(width: Space.m, height: Space.m)
@@ -364,7 +398,8 @@ struct MultiChecklistView: View {
   }
 }
 
-/// A pickable row: the mark, the label, a recommendation, a detail line.
+/// A pickable row: geometric mark, label, quiet
+/// recommendation tag, and detail line.
 @available(macOS 26, *)
 private struct OptionRow<Mark: View>: View {
   var option: AgentSurface.Option
@@ -373,13 +408,16 @@ private struct OptionRow<Mark: View>: View {
   @ViewBuilder var mark: Mark
 
   var body: some View {
+    let shape = RoundedRectangle(cornerRadius: Radius.m, style: .continuous)
     HStack(alignment: .firstTextBaseline, spacing: Space.s) {
       mark.alignmentGuide(.firstTextBaseline) { $0[.bottom] }
-      VStack(alignment: .leading, spacing: 0) {
+      VStack(alignment: .leading, spacing: 2) {
         HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
           Text(verbatim: option.label).typeface(.rowTitle).foregroundStyle(Palette.ink)
           if recommended {
-            Text(verbatim: "Recommended").typeface(.meta).foregroundStyle(Palette.inkSecondary)
+            Text(verbatim: "Recommended")
+              .typeface(.meta)
+              .foregroundStyle(Palette.inkSecondary)
           }
         }
         if let detail = option.detail {
@@ -392,14 +430,11 @@ private struct OptionRow<Mark: View>: View {
       .multilineTextAlignment(.leading)
       Spacer(minLength: 0)
     }
-    .padding(.horizontal, Space.s)
-    .padding(.vertical, Space.xs)
+    .padding(.horizontal, Space.m)
+    .padding(.vertical, Space.s)
     .frame(minHeight: Size.touchTarget)
-    .background(
-      picked ? Palette.fill : .clear,
-      in: RoundedRectangle(cornerRadius: Radius.m, style: .continuous)
-    )
-    .contentShape(RoundedRectangle(cornerRadius: Radius.m, style: .continuous))
+    .background(picked ? Palette.fill : .clear, in: shape)
+    .contentShape(shape)
   }
 }
 

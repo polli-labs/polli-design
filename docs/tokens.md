@@ -83,7 +83,7 @@ cluster names in the constellation.
 |---|---|---|---|---|---|---|
 | `Typeface.screenTitle` | 30 | 30 | bold | bold | largeTitle | "Needs you" (Pocket only) |
 | `Typeface.figure` | 22 | 22 | semibold | semibold | title | The one big number in a pane (Desk only) |
-| `Typeface.ask` | 15 | 19 | semibold | semibold | title3 | A decision's question; balanced wrap |
+| `Typeface.ask` | 15 | 19 | semibold | semibold | title3 | A decision's question in the system serif (`.serif`); balanced wrap |
 | `Typeface.objectTitle` | 17 | 17 | semibold | semibold | title2 | Run and item titles (Desk only) |
 | `Typeface.roomTitle` | 14 | 14 | semibold | semibold | headline | The toolbar title, a host name (Desk only) |
 | `Typeface.body` | 13 | 15 | regular | regular | body | Rows, text |

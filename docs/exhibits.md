@@ -100,9 +100,11 @@ AttentionCard(
 }
 ```
 
-Top to bottom: the exhibit on `ground`, the ask in `Typeface.ask`, the
-actions, and one footnote line: a ring for an agent or a dot for a person,
-who asked, how long ago, and a proof id in mono.
+Top to bottom, separated by `1 px` hairlines inside `Space.l` (24 pt) plate
+padding: the exhibit directly on `surface`, the ask in serif `Typeface.ask`,
+the actions, and one quiet footer line: a ring for an agent or a dot for a
+person, who asked, the live relative age (`Age`) in quiet tabular mono when
+`raised` is set, and a proof id right-aligned in mono.
 
 - **The exhibit comes first** and is given the index of the action under
   the pointer, so it can draw what that action would leave. On Pocket there
@@ -114,8 +116,9 @@ who asked, how long ago, and a proof id in mono.
   The first action is the primary; a card shows at most three and drops the
   rest. They sit in one row where the labels fit and stack full-width
   where they don't.
-- The card is `surface` with a hairline, radius `Radius.l` on Desk and
-  `Radius.xl` on Pocket, no shadow.
+- The card is a box-free `surface` plate with a 1 px hairline border, radius
+  `Radius.l` on Desk and `Radius.xl` on Pocket, no shadow and no nested inner
+  box around the exhibit.
 
 ## Seeing them
 
