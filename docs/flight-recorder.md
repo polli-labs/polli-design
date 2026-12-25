@@ -57,6 +57,32 @@ and returns false.
 `Counter` is a named count cheap enough to bump from a view's `body` in a
 release build.
 
+## Surface usage
+
+`SurfaceUsage` is an immutable schema-1 receipt with epoch-second `ts`, `app`,
+`version`, `surface` and `action`. App product IDs are exactly `comb`, `polytop`
+and `desk`. Surfaces are `prompts`, `today`, `fleet`, `runs`, `knowledge`,
+`memory`, `skills`, `library`, `usage`, `dream`, `settings`; actions are `view`,
+`open`, `create`, `edit`, `copy`, `resolve`, `export`, `toggle`.
+Enums and the failable string adapter refuse unknown values. Versions must
+have 1–4 dot-separated numeric components of 1–8 ASCII digits each; no titles,
+prompts, hostnames, paths or queries belong in any field.
+
+`SurfaceUsageLog(directory:enabled:)` writes `surface-usage.jsonl` through
+`ReceiptLog`: 0600 files, 2 MiB rotation to `.1`, the same bounded lock wait,
+and no upload. Call `record` from any actor; a serial utility queue performs
+all encoding and filesystem I/O. At most 128 events are pending; overload,
+lock contention and filesystem errors drop receipts. A true return means
+queued, not persisted. This is sampled best-effort evidence, not an exact
+count of every interaction.
+
+Logging defaults to enabled. Pass `enabled: false` (for example from an app's
+persisted preference), or change `log.enabled` at runtime. Disabled logging
+queues nothing and drops queued events not yet started; an in-flight write
+may finish. Existing receipts are not deleted. Apps choose their own local
+storage directory and map navigation/actions explicitly onto the enums;
+this package does not instrument views automatically.
+
 ## Not here yet
 
 The flight recorder's next slice (`neon-round2.md`, slice 2) adds the mapped
