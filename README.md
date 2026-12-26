@@ -60,7 +60,9 @@ The design language these implement, with its review criteria, is
 `SymbolManifest` reads a release's `symbols.json`; `BinaryImage` gives the
 UUID and load address of each loaded image; `ProcessUsage` reads CPU time,
 footprint and disk bytes; `RunReceipt`, `RunStart` and `ReceiptLog` write
-comb-compatible `runs.jsonl` receipts; `Counter` counts what ran. Formats,
+comb-compatible `runs.jsonl` receipts; `Counter` counts what ran. `SurfaceUsage` and `SurfaceUsageLog` record strictly
+allowlisted UI actions in bounded local `surface-usage.jsonl`, off the main
+actor, with an `enabled` opt-out. No UI content is accepted. Formats,
 units and limits: [docs/flight-recorder.md](docs/flight-recorder.md).
 
 ## Build and test

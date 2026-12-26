@@ -6,6 +6,7 @@ design language and its review criteria are
 
 - **No app code.** Nothing here imports or names Comb, Polytop, Desk or
   Pocket types. An app maps its own vocabulary onto these tokens.
+  FlightRecorder's closed app/surface telemetry vocabulary is the deliberate exception.
 - **One value, one place.** A token's value lives once in `Sources/` and once
   in its table in `docs/tokens.md`; `TokenTableTests` checks they agree. Never
   add a size, space, radius, colour or duration outside the tokens.
