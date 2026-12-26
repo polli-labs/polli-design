@@ -9,7 +9,9 @@ public struct SurfaceUsage: Encodable, Sendable {
   }
 
   public enum Surface: String, Codable, CaseIterable, Sendable {
-    case prompts, today, fleet, runs, knowledge, memory, skills, library, usage, dream, settings
+    case prompts, today, fleet, runs, context, library, knowledge, memory, skills, usage, dream
+    case settings, instructions, since, upkeep, decided, host
+    case resources, machines, agents, messages, effects
   }
 
   public enum Action: String, Codable, CaseIterable, Sendable {

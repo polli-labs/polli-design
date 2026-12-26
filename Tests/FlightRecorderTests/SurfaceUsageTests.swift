@@ -55,3 +55,20 @@ import Testing
   await log.drain()
   #expect(try Data(contentsOf: file) == data)
 }
+
+@Test func surfaceVocabularyCoversTheAdoptingApps() {
+  let sections = [
+    "desk": ["fleet", "runs", "context", "library"],
+    "comb": ["today", "instructions", "since", "upkeep", "decided", "host"],
+    "polytop": ["resources", "machines", "agents", "usage", "messages", "effects"],
+  ]
+  for (app, surfaces) in sections {
+    for surface in surfaces {
+      #expect(SurfaceUsage(app: app, version: "1", surface: surface, action: "view") != nil)
+      #expect(
+        SurfaceUsage(app: app, version: "1", surface: surface.uppercased(), action: "view") == nil)
+    }
+  }
+  // Today is the canonical slug for Comb's Needs You alias, not open text.
+  #expect(SurfaceUsage(app: "comb", version: "1", surface: "needs-you", action: "view") == nil)
+}

@@ -61,8 +61,10 @@ release build.
 
 `SurfaceUsage` is an immutable schema-1 receipt with epoch-second `ts`, `app`,
 `version`, `surface` and `action`. App product IDs are exactly `comb`, `polytop`
-and `desk`. Surfaces are `prompts`, `today`, `fleet`, `runs`, `knowledge`,
-`memory`, `skills`, `library`, `usage`, `dream`, `settings`; actions are `view`,
+and `desk`. Surfaces are `prompts`, `today`, `fleet`, `runs`, `context`,
+`library`, `knowledge`, `memory`, `skills`, `usage`, `dream`, `settings`,
+`instructions`, `since`, `upkeep`, `decided`, `host`, `resources`, `machines`,
+`agents`, `messages`, `effects`; actions are `view`,
 `open`, `create`, `edit`, `copy`, `resolve`, `export`, `toggle`.
 Enums and the failable string adapter refuse unknown values. Versions must
 have 1–4 dot-separated numeric components of 1–8 ASCII digits each; no titles,
@@ -82,6 +84,23 @@ queues nothing and drops queued events not yet started; an in-flight write
 may finish. Existing receipts are not deleted. Apps choose their own local
 storage directory and map navigation/actions explicitly onto the enums;
 this package does not instrument views automatically.
+
+### App vocabulary mapping
+
+- Desk Day-1: Fleet → `fleet`, Runs → `runs`, Context → `context`,
+  Library → `library`.
+- Comb: Needs You (including the Today alias) → `today`; Instructions →
+  `instructions`, Since → `since`, Upkeep → `upkeep`, Decided → `decided`,
+  Host → `host`. Other named sections use the matching slug (for example
+  Knowledge → `knowledge`, Prompts → `prompts`, Dream → `dream`).
+- Polytop: Resources → `resources`, Machines → `machines`, Agents → `agents`;
+  Usage → `usage`, Messages → `messages`, Effects → `effects`. Keep these
+  distinct rather than folding them into `fleet` or `runs`: the receipts
+  should distinguish which screen was used, not just its broader category.
+
+These are mappings for adopting apps, not automatic instrumentation or
+app-specific types in this package. New vocabulary requires a package release;
+unknown strings continue to fail closed.
 
 ## Not here yet
 
